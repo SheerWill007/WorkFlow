@@ -1,99 +1,69 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { requirePermission } from "@/lib/rbac";
+import { authorize } from "@/lib/rbac";
+import { logAction } from "@/lib/audit";
+import { partnerInput } from "@/lib/catalog";
 
 /**
  * GET /api/partners
- * Get all partners
+ * Customers and vendors. ?type=CUSTOMER|VENDOR (each includes BOTH) ?q=search
  */
 export async function GET(req) {
-  const authResult = await requirePermission(req, 'salesOrders', 'read');
-  
-  if (authResult.error) {
-    return NextResponse.json(
-      { error: authResult.error },
-      { status: authResult.status }
-    );
-  }
-  
   try {
+    const { response } = await authorize({ resource: "partners", action: "read" });
+    if (response) return response;
+
     const { searchParams } = new URL(req.url);
-    const type = searchParams.get('type'); // CUSTOMER, VENDOR, BOTH
-    
-    let whereClause = {};
-    
-    if (type && type !== 'all') {
+    const where = {};
+    const type = searchParams.get("type");
+    if (type && type !== "all") {
       const wanted = type.toUpperCase();
       // A partner of type BOTH is a customer and a vendor.
-      whereClause.type = wanted === 'BOTH' ? 'BOTH' : { in: [wanted, 'BOTH'] };
+      where.type = wanted === "BOTH" ? "BOTH" : { in: [wanted, "BOTH"] };
     }
-    
+    const q = searchParams.get("q")?.trim();
+    if (q) {
+      where.OR = [
+        { name: { contains: q, mode: "insensitive" } },
+        { contactName: { contains: q, mode: "insensitive" } },
+        { email: { contains: q, mode: "insensitive" } },
+      ];
+    }
+
     const partners = await prisma.partner.findMany({
-      where: whereClause,
-      orderBy: {
-        name: 'asc',
+      where,
+      include: {
+        _count: { select: { salesOrders: true, purchaseOrders: true, customerInvoices: true, vendorBills: true } },
       },
+      orderBy: { name: "asc" },
     });
-    
     return NextResponse.json(partners);
   } catch (error) {
-    console.error('Error fetching partners:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch partners' },
-      { status: 500 }
-    );
+    console.error("Error fetching partners:", error);
+    return NextResponse.json({ error: "Failed to fetch partners" }, { status: 500 });
   }
 }
 
-/**
- * POST /api/partners
- * Create a new partner
- */
+/** POST /api/partners */
 export async function POST(req) {
-  const authResult = await requirePermission(req, 'salesOrders', 'create');
-  
-  if (authResult.error) {
-    return NextResponse.json(
-      { error: authResult.error },
-      { status: authResult.status }
-    );
-  }
-  
   try {
-    const body = await req.json();
-    const {
-      name,
-      type,
-      contactName,
-      email,
-      phone,
-      address,
-    } = body;
-    
-    if (!name) {
-      return NextResponse.json(
-        { error: 'Partner name is required' },
-        { status: 400 }
-      );
-    }
-    
-    const partner = await prisma.partner.create({
-      data: {
-        name,
-        type: type || 'CUSTOMER',
-        contactName,
-        email,
-        phone,
-        address,
-      },
+    const { user, response } = await authorize({ resource: "partners", action: "create" });
+    if (response) return response;
+
+    const { data, error } = partnerInput(await req.json());
+    if (error) return NextResponse.json({ error }, { status: 400 });
+
+    const partner = await prisma.partner.create({ data: { type: "CUSTOMER", ...data } });
+    await logAction({
+      user,
+      action: "CREATE",
+      entity: "Partner",
+      entityId: partner.id,
+      summary: `Added ${partner.type.toLowerCase()} ${partner.name}`,
     });
-    
     return NextResponse.json(partner, { status: 201 });
   } catch (error) {
-    console.error('Error creating partner:', error);
-    return NextResponse.json(
-      { error: 'Failed to create partner' },
-      { status: 500 }
-    );
+    console.error("Error creating partner:", error);
+    return NextResponse.json({ error: "Failed to create partner" }, { status: 500 });
   }
 }

@@ -3,6 +3,9 @@
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { hasPermission } from "@/lib/permissions.mjs";
+import { sendJson } from "@/lib/use-fetch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +20,6 @@ import {
   DollarSign,
   Plus,
   Calendar,
-  Edit,
   Trash2,
   Filter,
   CheckCircle2,
@@ -54,7 +56,8 @@ export default function ExpensesPage() {
 
   const fetchExpenses = async () => {
     try {
-      const response = await fetch(`/api/expenses?userId=${session.user.id}`);
+      // The API already limits team members to their own expenses; approvers see everyone's.
+      const response = await fetch("/api/expenses");
       if (response.ok) {
         const data = await response.json();
         setExpenses(data);
@@ -124,6 +127,18 @@ export default function ExpensesPage() {
     } catch (error) {
       console.error("Error deleting expense:", error);
       alert("Error deleting expense");
+    }
+  };
+
+  const canApprove = hasPermission(session?.user?.role, "expenses", "approve");
+
+  const setApproval = async (expense, approved) => {
+    try {
+      const updated = await sendJson(`/api/expenses/${expense.id}`, "PATCH", { approved });
+      setExpenses((list) => list.map((e) => (e.id === expense.id ? { ...e, ...updated } : e)));
+      toast.success(approved ? "Expense approved" : "Approval undone");
+    } catch (err) {
+      toast.error(err.message);
     }
   };
 
@@ -306,6 +321,7 @@ export default function ExpensesPage() {
                     <p className="text-xs text-muted-foreground">
                       {expense.project?.name}
                       {expense.category && ` • ${expense.category}`}
+                      {canApprove && expense.createdBy?.name && ` • by ${expense.createdBy.name}`}
                     </p>
                     <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
@@ -320,25 +336,25 @@ export default function ExpensesPage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {expense.status === "PENDING" && (
-                      <>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() =>
-                            router.push(`/dashboard/expenses/${expense.id}/edit`)
-                          }
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDelete(expense.id)}
-                        >
-                          <Trash2 className="h-4 w-4 text-red-600" />
-                        </Button>
-                      </>
+                    {canApprove && !expense.approved && (
+                      <Button size="sm" onClick={() => setApproval(expense, true)}>
+                        <CheckCircle2 className="mr-1 h-4 w-4" /> Approve
+                      </Button>
+                    )}
+                    {canApprove && expense.approved && (
+                      <Button size="sm" variant="outline" onClick={() => setApproval(expense, false)}>
+                        Undo approval
+                      </Button>
+                    )}
+                    {!expense.approved && expense.createdById === session?.user?.id && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Delete expense"
+                        onClick={() => handleDelete(expense.id)}
+                      >
+                        <Trash2 className="h-4 w-4 text-red-600" />
+                      </Button>
                     )}
                   </div>
                 </div>

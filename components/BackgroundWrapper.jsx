@@ -5,7 +5,7 @@
 export default function BackgroundWrapper({ children }) {
   return (
     <>
-      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none print:hidden">
         <div className="absolute inset-0 of-canvas-aura" />
         <div className="absolute inset-0 of-canvas-grid" />
       </div>

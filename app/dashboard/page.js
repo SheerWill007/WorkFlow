@@ -3,12 +3,11 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import AdminDashboard from "@/components/dashboards/AdminDashboard";
 import ComprehensiveAdminDashboard from "@/components/dashboards/ComprehensiveAdminDashboard";
 import ProjectManagerDashboard from "@/components/dashboards/ProjectManagerDashboard";
 import TeamMemberDashboard from "@/components/dashboards/TeamMemberDashboard";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
+import SalesDashboard from "@/components/dashboards/SalesDashboard";
+import FinanceDashboard from "@/components/dashboards/FinanceDashboard";
 
 export default function Dashboard() {
   const { data: session, status } = useSession();
@@ -53,34 +52,9 @@ export default function Dashboard() {
       case "TEAM_MEMBER":
         return <TeamMemberDashboard user={session.user} />;
       case "SALES":
+        return <SalesDashboard user={session.user} />;
       case "FINANCE":
-        // For now, show a placeholder for Sales and Finance
-        return (
-          <div className="space-y-6">
-            <div>
-              <h1 className="text-3xl font-bold">{userRole} Dashboard</h1>
-              <p className="text-muted-foreground mt-1">
-                Welcome to your {userRole.toLowerCase()} dashboard
-              </p>
-            </div>
-            <Card className="border-border/40">
-              <CardHeader>
-                <CardTitle>Coming Soon</CardTitle>
-                <CardDescription>
-                  The {userRole.toLowerCase()} dashboard is under development
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <AlertCircle className="h-16 w-16 text-muted-foreground/50 mb-4" />
-                  <p className="text-sm text-muted-foreground">
-                    This dashboard will include features specific to {userRole.toLowerCase()} operations
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        );
+        return <FinanceDashboard user={session.user} />;
       default:
         return <TeamMemberDashboard user={session.user} />;
     }

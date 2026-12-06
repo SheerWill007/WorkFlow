@@ -1,227 +1,134 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import prisma from "@/lib/prisma";
-import { requirePermission } from "@/lib/rbac";
+import { authorize } from "@/lib/rbac";
+import { priceLines, withUniqueNumber } from "@/lib/documents";
+import { sendInvoiceEmail } from "@/lib/email";
+import { logAction, inr } from "@/lib/audit";
 
-// Dynamic import for nodemailer to avoid ES module issues
-let sendInvoiceEmail;
-async function getSendInvoiceEmail() {
-  if (!sendInvoiceEmail) {
-    const emailModule = await import("@/lib/email");
-    sendInvoiceEmail = emailModule.sendInvoiceEmail;
-  }
-  return sendInvoiceEmail;
-}
+const LIST_INCLUDE = {
+  partner: { select: { id: true, name: true, email: true, phone: true } },
+  project: { select: { id: true, name: true, code: true } },
+  salesOrder: { select: { id: true, number: true, total: true } },
+  payments: { select: { id: true, amount: true, date: true } },
+  _count: { select: { lines: true, payments: true } },
+};
 
 /**
  * GET /api/invoices
- * Get all customer invoices
+ * Customer invoices. Filters: ?status=DRAFT,SENT  ?projectId=  ?partnerId=  ?salesOrderId=
  */
 export async function GET(req) {
   try {
-    const authResult = await requirePermission(req, 'invoices', 'read');
-    
-    if (authResult.error) {
-      return NextResponse.json(
-        { error: authResult.error },
-        { status: authResult.status }
-      );
+    const { response } = await authorize({ resource: "invoices", action: "read" });
+    if (response) return response;
+
+    const { searchParams } = new URL(req.url);
+    const where = {};
+    const status = searchParams.get("status");
+    if (status) where.status = { in: status.split(",").map((s) => s.trim().toUpperCase()) };
+    for (const key of ["projectId", "partnerId", "salesOrderId"]) {
+      const value = searchParams.get(key);
+      if (value) where[key] = value;
     }
-    
-    const { user } = authResult;
-    
+
     const invoices = await prisma.customerInvoice.findMany({
-      include: {
-        partner: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true,
-          },
-        },
-        project: {
-          select: {
-            id: true,
-            name: true,
-            code: true,
-          },
-        },
-        salesOrder: {
-          select: {
-            id: true,
-            number: true,
-            total: true,
-          },
-        },
-        lines: {
-          include: {
-            product: {
-              select: {
-                id: true,
-                name: true,
-                sku: true,
-              },
-            },
-          },
-        },
-        _count: {
-          select: {
-            lines: true,
-            payments: true,
-          },
-        },
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      where,
+      include: LIST_INCLUDE,
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     });
-    
     return NextResponse.json(invoices);
   } catch (error) {
-    console.error('Error fetching invoices:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch invoices', message: error.message },
-      { status: 500 }
-    );
+    console.error("Error fetching invoices:", error);
+    return NextResponse.json({ error: "Failed to fetch invoices" }, { status: 500 });
   }
 }
 
 /**
  * POST /api/invoices
- * Create a new customer invoice
+ * Create a customer invoice. Totals are always calculated here.
+ *
+ * Body: { partnerId, projectId?, salesOrderId?, number?, date?, dueDate?, lines[], sendEmail? }
+ * or    { fromSalesOrderId } to invoice everything on a sales order.
  */
 export async function POST(req) {
   try {
-    const authResult = await requirePermission(req, 'invoices', 'create');
-    
-    if (authResult.error) {
-      console.error("Permission denied:", authResult);
-      return NextResponse.json(
-        { error: authResult.error },
-        { status: authResult.status }
-      );
-    }
-    
-    const { user } = authResult;
-    
+    const { user, response } = await authorize({ resource: "invoices", action: "create" });
+    if (response) return response;
+
     const body = await req.json();
-    console.log("Received invoice data:", body);
-    
-    const {
-      number,
-      partnerId,
-      projectId,
-      salesOrderId,
-      date,
-      dueDate,
-      status,
-      currency,
-      note,
-      lines,
-      subtotal,
-      taxTotal,
-      total,
-      customerName,
-      customerEmail,
-      sendEmail,
-    } = body;
-    
-    // Validate required fields
-    if (!number) {
-      return NextResponse.json(
-        { error: 'Invoice number is required' },
-        { status: 400 }
-      );
+    let { partnerId, projectId, salesOrderId, lines } = body;
+    const { number, date, dueDate, sendEmail, customerEmail, customerName } = body;
+
+    // Invoice a whole sales order in one click.
+    if (body.fromSalesOrderId) {
+      const so = await prisma.salesOrder.findUnique({
+        where: { id: body.fromSalesOrderId },
+        include: { lines: true },
+      });
+      if (!so) return NextResponse.json({ error: "Sales order not found" }, { status: 404 });
+      if (!["CONFIRMED", "APPROVED", "DONE"].includes(so.status)) {
+        return NextResponse.json({ error: "Only approved or confirmed sales orders can be invoiced" }, { status: 400 });
+      }
+      partnerId = so.partnerId;
+      projectId = so.projectId;
+      salesOrderId = so.id;
+      lines = so.lines.map((l) => ({
+        productId: l.productId,
+        description: l.description,
+        quantity: l.quantity,
+        unit: l.unit,
+        unitPrice: l.unitPrice,
+        taxPercent: l.taxPercent,
+      }));
     }
-    
-    if (!lines || lines.length === 0) {
-      return NextResponse.json(
-        { error: 'At least one invoice line is required' },
-        { status: 400 }
-      );
+
+    if (!partnerId) {
+      return NextResponse.json({ error: "Choose a customer" }, { status: 400 });
     }
-    
-    // Check if number already exists
-    const existing = await prisma.customerInvoice.findUnique({
-      where: { number },
-    });
-    
-    if (existing) {
-      return NextResponse.json(
-        { error: 'Invoice number already exists' },
-        { status: 400 }
-      );
+    const partner = await prisma.partner.findUnique({ where: { id: partnerId } });
+    if (!partner || partner.type === "VENDOR") {
+      return NextResponse.json({ error: "Choose a customer" }, { status: 400 });
     }
-    
-    console.log("Creating invoice...");
-    
-    // Build the data object with proper Prisma relations
-    const invoiceData = {
-      number,
-      date: date ? new Date(date) : new Date(),
-      dueDate: dueDate ? new Date(dueDate) : null,
-      status: status || 'DRAFT',
-      currency: currency || 'INR',
-      subtotal: parseFloat(subtotal) || 0,
-      taxTotal: parseFloat(taxTotal) || 0,
-      total: parseFloat(total) || 0,
-      lines: {
-        create: lines.map(line => ({
-          description: line.description,
-          quantity: parseFloat(line.quantity) || 1,
-          unit: line.unit || 'Unit',
-          unitPrice: parseFloat(line.unitPrice),
-          taxPercent: line.taxPercent ? parseFloat(line.taxPercent) : null,
-          amount: parseFloat(line.amount),
-          ...(line.productId && {
-            product: {
-              connect: { id: line.productId }
-            }
-          })
-        })),
-      },
-    };
-    
-    // Add optional relations only if they exist
-    if (partnerId) {
-      invoiceData.partner = { connect: { id: partnerId } };
+
+    const priced = priceLines(lines);
+    if (priced.lines.length === 0) {
+      return NextResponse.json({ error: "Add at least one line" }, { status: 400 });
     }
-    if (projectId) {
-      invoiceData.project = { connect: { id: projectId } };
-    }
-    if (salesOrderId) {
-      invoiceData.salesOrder = { connect: { id: salesOrderId } };
-    }
-    
-    // Create invoice with lines
-    const invoice = await prisma.customerInvoice.create({
-      data: invoiceData,
-      include: {
-        partner: true,
-        project: true,
-        salesOrder: true,
-        lines: {
-          include: {
-            product: true,
-          },
+
+    const willSend = Boolean(sendEmail);
+    const invoice = await withUniqueNumber("INV", number, (invoiceNumber) =>
+      prisma.customerInvoice.create({
+        data: {
+          number: invoiceNumber,
+          partnerId,
+          projectId: projectId || null,
+          salesOrderId: salesOrderId || null,
+          date: date ? new Date(date) : new Date(),
+          dueDate: dueDate ? new Date(dueDate) : new Date(Date.now() + 15 * 24 * 60 * 60 * 1000),
+          status: willSend ? "SENT" : "DRAFT",
+          subtotal: priced.subtotal,
+          taxTotal: priced.taxTotal,
+          total: priced.total,
+          lines: { create: priced.lines },
         },
-      },
+        include: { partner: true, project: true, salesOrder: true, lines: { include: { product: true } } },
+      })
+    );
+
+    await logAction({
+      user,
+      action: "CREATE",
+      entity: "CustomerInvoice",
+      entityId: invoice.id,
+      summary: `Created invoice ${invoice.number} for ${partner.name} (${inr(invoice.total)})`,
     });
-    
-    console.log("Invoice created successfully:", invoice.id);
-    
-    // Send email to customer if requested
-    if (sendEmail && customerEmail) {
-      try {
-        console.log("\n=== SENDING INVOICE EMAIL ===");
-        console.log("From: sales@oneflow.com");
-        console.log("To:", customerEmail);
-        console.log("Customer Name:", customerName);
-        
-        const sendEmailFunc = await getSendInvoiceEmail();
-        const emailResult = await sendEmailFunc({
-          customerName,
-          customerEmail,
+
+    const recipient = customerEmail || partner.email;
+    if (willSend && recipient) {
+      after(() =>
+        sendInvoiceEmail({
+          customerName: customerName || partner.contactName || partner.name,
+          customerEmail: recipient,
           invoiceNumber: invoice.number,
           invoiceDate: invoice.date,
           dueDate: invoice.dueDate,
@@ -229,30 +136,13 @@ export async function POST(req) {
           subtotal: invoice.subtotal,
           taxTotal: invoice.taxTotal,
           total: invoice.total,
-          currency: invoice.currency,
-        });
-        
-        if (emailResult.success) {
-          console.log("✓ Email sent successfully to:", customerEmail);
-          console.log("Message ID:", emailResult.messageId);
-        } else {
-          console.error("✗ Failed to send email:", emailResult.error);
-        }
-        
-        console.log("=== END EMAIL ===\n");
-      } catch (emailError) {
-        console.error("Error sending email:", emailError);
-        // Don't fail the invoice creation if email fails
-      }
+        })
+      );
     }
-    
+
     return NextResponse.json(invoice, { status: 201 });
   } catch (error) {
-    console.error('Error creating invoice:', error);
-    console.error('Error stack:', error.stack);
-    return NextResponse.json(
-      { error: 'Failed to create invoice', message: error.message, details: error.toString() },
-      { status: 500 }
-    );
+    console.error("Error creating invoice:", error);
+    return NextResponse.json({ error: "Failed to create invoice" }, { status: 500 });
   }
 }

@@ -17,6 +17,7 @@
     "test": "echo 'No tests specified' && exit 0",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+    "db:deploy:https": "node --env-file-if-exists=.env scripts/migrate-https.mjs",
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset",
     "db:studio": "prisma studio",

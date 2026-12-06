@@ -101,6 +101,7 @@ model User {
 
   managedProjects ProjectManager[]
   projectsManaged Project[] @relation("ProjectManager")
+  auditLogs       AuditLog[]
 }
 
 model Partner {
@@ -557,6 +558,26 @@ model Payment {
   @@index([partnerId])
   @@index([invoiceId])
   @@index([vendorBillId])
+}
+
+///////////////////////
+// Audit log
+///////////////////////
+// One row per change someone makes (create, update, delete, approve, payment...).
+model AuditLog {
+  id        String   @id @default(uuid())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId    String?
+  action    String   // CREATE, UPDATE, DELETE, APPROVE, REJECT, STATUS, PAYMENT, LOGIN...
+  entity    String   // Project, Task, SalesOrder, CustomerInvoice, VendorBill, Payment, User...
+  entityId  String?
+  summary   String   // Human-readable, e.g. "Approved expense Client visit travel (₹3,800)"
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([userId])
 }
 
 ///////////////////////

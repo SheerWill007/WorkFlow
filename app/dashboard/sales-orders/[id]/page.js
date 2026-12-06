@@ -24,6 +24,9 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { hasPermission } from "@/lib/permissions.mjs";
+import { sendJson } from "@/lib/use-fetch";
 
 // Status configuration for badges
 const STATUS_CONFIG = {
@@ -121,6 +124,19 @@ export default function SalesOrderDetailPage() {
       hour: "2-digit",
       minute: "2-digit",
     });
+  };
+
+  // Invoice everything on this order in one step, then open the draft invoice.
+  const handleCreateInvoice = async () => {
+    setActionLoading(true);
+    try {
+      const invoice = await sendJson("/api/invoices", "POST", { fromSalesOrderId: so.id });
+      toast.success(`${invoice.number} created as a draft`);
+      router.push(`/dashboard/invoices/${invoice.id}`);
+    } catch (err) {
+      toast.error(err.message);
+      setActionLoading(false);
+    }
   };
 
   // Handle Approve (PATCH)
@@ -446,8 +462,8 @@ export default function SalesOrderDetailPage() {
                 /* Fully Processed Display (Confirmed or Cancelled) */
                 <div className={cn("p-4 rounded-lg border text-sm flex flex-col gap-2", 
                   so.status === "CONFIRMED"
-                    ? "bg-green-50 text-green-800 border-green-200"
-                    : "bg-red-50 text-red-800 border-red-200"
+                    ? "bg-green-500/10 text-green-700 dark:text-green-300 border-green-500/25"
+                    : "bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/25"
                 )}>
                   <div className="font-bold flex items-center gap-2">
                     {so.status === "CONFIRMED" ? (
@@ -474,6 +490,11 @@ export default function SalesOrderDetailPage() {
                     <div className="mt-2 pt-2 border-t border-current/10 text-xs italic font-medium whitespace-pre-wrap">
                       &ldquo;{so.approvalNote}&rdquo;
                     </div>
+                  )}
+                  {so.status === "CONFIRMED" && hasPermission(session?.user?.role, "invoices", "create") && (
+                    <Button size="sm" className="mt-2 w-fit" disabled={actionLoading} onClick={handleCreateInvoice}>
+                      Create invoice for this order
+                    </Button>
                   )}
                 </div>
               ) : isAuthorizedToApprove ? (
