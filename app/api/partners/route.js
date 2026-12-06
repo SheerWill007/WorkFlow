@@ -23,7 +23,9 @@ export async function GET(req) {
     let whereClause = {};
     
     if (type && type !== 'all') {
-      whereClause.type = type.toUpperCase();
+      const wanted = type.toUpperCase();
+      // A partner of type BOTH is a customer and a vendor.
+      whereClause.type = wanted === 'BOTH' ? 'BOTH' : { in: [wanted, 'BOTH'] };
     }
     
     const partners = await prisma.partner.findMany({

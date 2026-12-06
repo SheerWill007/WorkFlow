@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { syncProject, syncProjectProgress } from "@/lib/financials";
 
 /**
  * GET /api/tasks/[id]
@@ -239,6 +240,8 @@ export async function PATCH(req, context) {
       },
     });
     
+    if (updateData.status !== undefined) await syncProjectProgress(task.project.id);
+
     return NextResponse.json(task);
   } catch (error) {
     console.error('Error updating task:', error);
@@ -267,9 +270,13 @@ export async function DELETE(req, context) {
   const { id } = params;
   
   try {
-    await prisma.task.delete({
+    const deleted = await prisma.task.delete({
       where: { id },
+      select: { projectId: true },
     });
+
+    // Its timesheets go with it, so both progress and labour cost change.
+    await syncProject(deleted.projectId);
     
     return NextResponse.json({ message: 'Task deleted successfully' });
   } catch (error) {

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { authorize } from "@/lib/rbac";
 import { Logging } from "@google-cloud/logging";
 
 export async function GET(req) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize({ roles: ["ADMIN"] });
+    if (authResponse) return authResponse;
 
     if (!session?.user || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });

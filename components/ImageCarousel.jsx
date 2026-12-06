@@ -11,7 +11,6 @@ export default function ImageCarousel({ images = [], className, autoPlay = true,
   const [isPaused, setIsPaused] = useState(false);
   const timeoutRef = useRef(null);
 
-  // Define navigation functions before early return
   const goToNext = (e, isAuto = false) => {
     if (e) {
       e.preventDefault();
@@ -23,10 +22,6 @@ export default function ImageCarousel({ images = [], className, autoPlay = true,
     setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
     setTimeout(() => setIsTransitioning(false), 300);
   };
-
-  if (!images || images.length === 0) {
-    return null;
-  }
 
   // Auto-play functionality
   useEffect(() => {
@@ -42,6 +37,11 @@ export default function ImageCarousel({ images = [], className, autoPlay = true,
       }
     };
   }, [currentIndex, autoPlay, interval, isPaused, images.length]);
+
+  // Nothing to show (after all hooks, so they always run in the same order).
+  if (!images || images.length === 0) {
+    return null;
+  }
 
   const goToPrevious = (e, isAuto = false) => {
     if (e) {

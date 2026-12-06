@@ -20,7 +20,7 @@
  * Safety: refuses to run in production, or when the database holds any user
  * outside the @oneflow.test demo domain, unless you pass --force.
  */
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from "../lib/prisma-client.mjs";
 import bcrypt from "bcryptjs";
 import {
   computeDocumentTotals,
@@ -28,7 +28,7 @@ import {
   computeProjectFinancials,
 } from "../lib/project-metrics.mjs";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const DEMO_DOMAIN = "@oneflow.test";
 const DEMO_PASSWORD = "OneFlow@2026";
 const force = process.argv.includes("--force");

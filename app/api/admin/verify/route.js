@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/rbac";
+import { PERMISSIONS, authorize } from "@/lib/rbac";
 
 /**
  * GET /api/admin/verify
@@ -10,7 +8,8 @@ import { PERMISSIONS } from "@/lib/rbac";
 export async function GET(req) {
   try {
     // Get session
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize({ roles: ["ADMIN"] });
+    if (authResponse) return authResponse;
     
     if (!session || !session.user) {
       return NextResponse.json({

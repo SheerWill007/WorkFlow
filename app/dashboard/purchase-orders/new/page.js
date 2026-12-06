@@ -16,21 +16,32 @@ export default function NewPurchaseOrderPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   
-  // Mock vendors data
-  const vendors = [
-    { id: "vendor-1", name: "Acme Supplies Co." },
-    { id: "vendor-2", name: "Global Tech Solutions" },
-    { id: "vendor-3", name: "Premier Manufacturing Ltd." },
-    { id: "vendor-4", name: "Industrial Parts Inc." },
-    { id: "vendor-5", name: "Office Essentials Pvt Ltd" },
-    { id: "vendor-6", name: "Tech Hardware Distributors" },
-    { id: "vendor-7", name: "Quality Materials Corp" },
-    { id: "vendor-8", name: "Swift Logistics & Supplies" },
-  ];
+  const [vendors, setVendors] = useState([]);
+  const [projects, setProjects] = useState([]);
+
+  // Vendors and projects come from the database.
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    let cancelled = false;
+    Promise.all([
+      fetch("/api/partners?type=VENDOR").then((r) => (r.ok ? r.json() : [])),
+      fetch("/api/projects").then((r) => (r.ok ? r.json() : [])),
+    ])
+      .then(([vendorList, projectList]) => {
+        if (cancelled) return;
+        setVendors(Array.isArray(vendorList) ? vendorList : []);
+        setProjects(Array.isArray(projectList) ? projectList : []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status]);
   
   const [formData, setFormData] = useState({
     number: `PO${Date.now().toString().slice(-6)}`,
     vendorId: "",
+    projectId: "",
     productName: "",
     date: new Date().toISOString().split('T')[0],
     expectedDate: "",
@@ -102,12 +113,6 @@ export default function NewPurchaseOrderPage() {
         return;
       }
 
-      if (!formData.productName || formData.productName.trim() === "") {
-        alert("Please enter a product name");
-        setLoading(false);
-        return;
-      }
-
       if (!formData.lines || formData.lines.length === 0) {
         alert("Please add at least one order line");
         setLoading(false);
@@ -116,8 +121,8 @@ export default function NewPurchaseOrderPage() {
 
       const payload = {
         number: formData.number,
-        partnerId: null, // We'll store vendor name in note for now
-        projectId: null,
+        partnerId: formData.vendorId,
+        projectId: formData.projectId || null,
         date: formData.date,
         expectedDate: formData.expectedDate || null,
         subtotal,
@@ -125,7 +130,7 @@ export default function NewPurchaseOrderPage() {
         total,
         status: "DRAFT", // Create as draft instead
         currency: formData.currency,
-        note: `Vendor: ${vendors.find(v => v.id === formData.vendorId)?.name || 'N/A'}\nProduct: ${formData.productName}\n${formData.note || ''}`,
+        note: [formData.productName && `Item: ${formData.productName}`, formData.note].filter(Boolean).join("\n") || null,
         lines: formData.lines.map(line => ({
           description: line.description,
           quantity: parseFloat(line.quantity) || 1,
@@ -136,8 +141,6 @@ export default function NewPurchaseOrderPage() {
         })),
       };
 
-      console.log("Sending payload:", payload);
-
       const response = await fetch("/api/purchase-orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -145,13 +148,11 @@ export default function NewPurchaseOrderPage() {
       });
 
       const data = await response.json();
-      console.log("Response:", response.status, data);
 
       if (response.ok) {
         alert("Purchase Order created successfully!");
         router.push("/dashboard/purchase-orders");
       } else {
-        console.error("Error response:", data);
         alert(`Error: ${data.error || data.message || "Failed to create purchase order"}`);
       }
     } catch (error) {
@@ -200,7 +201,7 @@ export default function NewPurchaseOrderPage() {
             </div>
 
             {/* Vendor and Product Selection */}
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               <div>
                 <Label htmlFor="vendor">Vendor *</Label>
                 <Select
@@ -219,17 +220,39 @@ export default function NewPurchaseOrderPage() {
                     ))}
                   </SelectContent>
                 </Select>
+                {vendors.length === 0 && (
+                  <p className="mt-1 text-xs text-muted-foreground">No vendors yet. Add one under Partners first.</p>
+                )}
               </div>
 
               <div>
-                <Label htmlFor="productName">Product Name *</Label>
+                <Label htmlFor="project">Project</Label>
+                <Select
+                  value={formData.projectId}
+                  onValueChange={(value) => setFormData({ ...formData, projectId: value })}
+                >
+                  <SelectTrigger id="project">
+                    <SelectValue placeholder="Link to a project" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {projects.map((project) => (
+                      <SelectItem key={project.id} value={project.id}>
+                        {project.code ? `${project.code} · ` : ""}{project.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="mt-1 text-xs text-muted-foreground">Counts towards that project&apos;s cost once confirmed.</p>
+              </div>
+
+              <div>
+                <Label htmlFor="productName">Item summary</Label>
                 <Input
                   id="productName"
                   type="text"
                   value={formData.productName}
                   onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
-                  placeholder="Enter product name"
-                  required
+                  placeholder="e.g. Product photography"
                 />
               </div>
             </div>

@@ -98,6 +98,7 @@ export async function GET(req) {
             id: true,
             status: true,
             priority: true,
+            deadline: true,
           },
         },
         _count: {
@@ -119,6 +120,8 @@ export async function GET(req) {
       const completedTasks = project.tasks.filter(t => t.status === 'DONE').length;
       const inProgressTasks = project.tasks.filter(t => t.status === 'IN_PROGRESS').length;
       const blockedTasks = project.tasks.filter(t => t.status === 'BLOCKED').length;
+      const now = new Date();
+      const overdueTasks = project.tasks.filter(t => t.deadline && new Date(t.deadline) < now && t.status !== 'DONE').length;
       
       return {
         ...project,
@@ -127,6 +130,7 @@ export async function GET(req) {
           completedTasks,
           inProgressTasks,
           blockedTasks,
+          overdueTasks,
           completionRate: totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0,
         },
       };

@@ -187,7 +187,6 @@ export async function PATCH(req, context) {
       budget,
       totalRevenue,
       totalCost,
-      progressPct,
       memberIds,
     } = body;
     
@@ -203,7 +202,7 @@ export async function PATCH(req, context) {
     if (budget !== undefined) updateData.budget = budget ? parseFloat(budget) : null;
     if (totalRevenue !== undefined) updateData.totalRevenue = parseFloat(totalRevenue);
     if (totalCost !== undefined) updateData.totalCost = parseFloat(totalCost);
-    if (progressPct !== undefined) updateData.progressPct = parseInt(progressPct);
+    // progressPct is calculated from tasks (lib/financials.js), not typed in.
     
     // Handle member updates separately
     if (memberIds !== undefined) {

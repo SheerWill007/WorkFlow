@@ -6,10 +6,10 @@
  * The password must be at least 12 characters. It is hashed before it is stored
  * and is never printed.
  */
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from "../lib/prisma-client.mjs";
 import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function main() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();

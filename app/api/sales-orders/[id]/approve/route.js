@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { authorize } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
 
 async function handleApproveReject(req, params) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize();
+    if (authResponse) return authResponse;
     
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

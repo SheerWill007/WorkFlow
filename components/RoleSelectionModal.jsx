@@ -44,13 +44,7 @@ export default function RoleSelectionModal({ isOpen, onClose, userEmail, userNam
       color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
       needsApproval: true,
     },
-    {
-      value: "ADMIN",
-      label: "Admin",
-      description: "Full access to all features and settings",
-      color: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
-      needsApproval: true,
-    },
+    // ADMIN is deliberately not offered: only an existing admin can grant it.
   ];
 
   const handleSubmit = async () => {
@@ -152,7 +146,7 @@ export default function RoleSelectionModal({ isOpen, onClose, userEmail, userNam
             <p className="text-sm text-yellow-700 dark:text-yellow-400 flex items-start gap-2">
               <Clock className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <span>
-                All roles require admin approval. After submitting, you'll need to wait for an administrator to approve your account before accessing the system.
+                All roles require admin approval. After submitting, you&apos;ll need to wait for an administrator to approve your account before accessing the system.
               </span>
             </p>
           </div>
