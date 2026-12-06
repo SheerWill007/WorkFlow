@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { signIn, getProviders } from "next-auth/react";
 import { signupSchema, loginSchema } from "@/lib/validations";
 import SiteHeader from "@/components/SiteHeader";
 import { LogoMark } from "@/components/Logo";
@@ -32,7 +32,20 @@ export default function LoginPage() {
     name: "",
     role: "TEAM_MEMBER" // Default role
   });
+  const [hasGoogle, setHasGoogle] = useState(false);
 
+  // Only offer Google sign-in when the server has it configured.
+  useEffect(() => {
+    let cancelled = false;
+    getProviders()
+      .then((providers) => {
+        if (!cancelled) setHasGoogle(Boolean(providers?.google));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -277,7 +290,6 @@ export default function LoginPage() {
                         <option value="PROJECT_MANAGER">Project Manager</option>
                         <option value="SALES">Sales</option>
                         <option value="FINANCE">Finance</option>
-                        <option value="ADMIN">Admin</option>
                       </select>
                     </div>
                     {fieldErrors.role && (
@@ -391,31 +403,34 @@ export default function LoginPage() {
                 )}
               </Button>
 
-              {/* Divider */}
-              <div className="relative my-6">
-                <Separator />
-                <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">
-                  Or continue with
-                </span>
-              </div>
+              {/* Google sign-in, shown only when the server has it configured */}
+              {hasGoogle && (
+                <>
+                  <div className="relative my-6">
+                    <Separator />
+                    <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">
+                      Or continue with
+                    </span>
+                  </div>
 
-              {/* Social Login */}
-              <div className="grid grid-cols-1 gap-3">
-                <Button 
-                  type="button" 
-                  variant="outline"
-                  className="w-full rounded-[10px]"
-                  onClick={handleGoogleSignIn}
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <Chrome className="w-4 h-4 mr-2" />
-                  )}
-                  Google
-                </Button>
-              </div>
+                  <div className="grid grid-cols-1 gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full rounded-[10px]"
+                      onClick={handleGoogleSignIn}
+                      disabled={isLoading}
+                    >
+                      {isLoading ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <Chrome className="w-4 h-4 mr-2" />
+                      )}
+                      Google
+                    </Button>
+                  </div>
+                </>
+              )}
 
               {/* Toggle Login/Signup */}
               <p className="text-center text-sm text-muted-foreground mt-6">
