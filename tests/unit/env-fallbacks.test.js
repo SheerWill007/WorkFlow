@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyEnvFallbacks } from "@/lib/env-fallbacks.mjs";
+import { applyEnvFallbacks, tidyValue } from "@/lib/env-fallbacks.mjs";
 
 describe("applyEnvFallbacks", () => {
   it("takes the migration URL from the Neon integration's names", () => {
@@ -28,5 +28,19 @@ describe("applyEnvFallbacks", () => {
 
   it("leaves names unset rather than writing 'undefined'", () => {
     expect(applyEnvFallbacks({})).toEqual({});
+  });
+});
+
+describe("pasted values", () => {
+  it("strips quotes and spaces left over from a .env line", () => {
+    expect(tidyValue('"postgresql://u:p@host/db?sslmode=require"')).toBe("postgresql://u:p@host/db?sslmode=require");
+    expect(tidyValue("  'abc'  ")).toBe("abc");
+    expect(tidyValue('postgresql://u:p@host/db?connect_timeout=15"')).toBe("postgresql://u:p@host/db?connect_timeout=15");
+    expect(tidyValue("already-clean")).toBe("already-clean");
+  });
+
+  it("tidies the database and sign-in settings", () => {
+    const env = applyEnvFallbacks({ DATABASE_URL: ' "pg://a" ', DIRECT_URL: '"pg://b"', NEXTAUTH_SECRET: ' "s3cret" ' });
+    expect(env).toMatchObject({ DATABASE_URL: "pg://a", DIRECT_URL: "pg://b", NEXTAUTH_SECRET: "s3cret" });
   });
 });
