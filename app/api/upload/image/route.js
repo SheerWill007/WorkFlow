@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { authorize } from "@/lib/rbac";
 import { uploadAvatar } from "@/lib/storage";
 
 export async function POST(req) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize({ allowUnapproved: true });
+    if (authResponse) return authResponse;
 
     if (!session?.user?.email) {
       return NextResponse.json(

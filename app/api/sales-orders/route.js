@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { notifyApprovers } from "@/lib/notifications";
+import { priceLines } from "@/lib/documents";
+import { logAction, inr } from "@/lib/audit";
 
 /**
  * GET /api/sales-orders
@@ -172,22 +175,9 @@ export async function POST(req) {
       );
     }
     
-    // Calculate totals
-    let subtotal = 0;
-    let taxTotal = 0;
-    
-    if (lines && lines.length > 0) {
-      lines.forEach(line => {
-        const lineAmount = parseFloat(line.amount) || 0;
-        subtotal += lineAmount;
-        
-        if (line.taxPercent) {
-          taxTotal += (lineAmount * parseFloat(line.taxPercent)) / 100;
-        }
-      });
-    }
-    
-    const total = subtotal + taxTotal;
+    // Totals are always computed here from quantity × unit price, never trusted from the browser.
+    const priced = priceLines(lines || []);
+    const { subtotal, taxTotal, total } = priced;
     
     // Build sales order data
     const salesOrderData = {
@@ -215,17 +205,7 @@ export async function POST(req) {
     const salesOrder = await prisma.salesOrder.create({
       data: {
         ...salesOrderData,
-        lines: lines && lines.length > 0 ? {
-          create: lines.map(line => ({
-            productId: line.productId || null,
-            description: line.description,
-            quantity: parseFloat(line.quantity) || 1,
-            unit: line.unit,
-            unitPrice: parseFloat(line.unitPrice),
-            taxPercent: line.taxPercent ? parseFloat(line.taxPercent) : null,
-            amount: parseFloat(line.amount),
-          })),
-        } : undefined,
+        lines: priced.lines.length > 0 ? { create: priced.lines } : undefined,
       },
       include: {
         partner: true,
@@ -252,6 +232,10 @@ export async function POST(req) {
       },
     });
     
+    await logAction({ user: user, action: "CREATE", entity: "SalesOrder", entityId: salesOrder.id, summary: `Created sales order ${salesOrder.number} (${inr(salesOrder.total)})` });
+    if (salesOrder.status === "PENDING_APPROVAL") {
+      await notifyApprovers({ salesOrder, requestedBy: user });
+    }
     return NextResponse.json(salesOrder, { status: 201 });
   } catch (error) {
     console.error('Error creating sales order:', error);

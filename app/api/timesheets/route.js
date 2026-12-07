@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
+import { syncProjectFinancials } from "@/lib/financials";
 
 /**
  * GET /api/timesheets
@@ -107,8 +109,6 @@ export async function POST(req) {
       billable,
     } = body;
     
-    console.log('Timesheet create - billable value:', billable, 'type:', typeof billable);
-    
     // Validate required fields
     if (!taskId || !date || !hours) {
       return NextResponse.json(
@@ -170,15 +170,19 @@ export async function POST(req) {
       }
     }
     
-    console.log('Final isBillable value:', isBillableValue);
-    
+    // Snapshot the person's hourly rate so later rate changes don't rewrite past costs.
+    const hoursValue = parseFloat(hours);
+    const rate = user.hourlyRate !== null && user.hourlyRate !== undefined ? Number(user.hourlyRate) : null;
+
     const timesheet = await prisma.timesheet.create({
       data: {
         userId: user.id,
         taskId,
         date: new Date(date),
-        hours: parseFloat(hours),
+        hours: hoursValue,
         isBillable: isBillableValue,
+        rate,
+        amount: rate !== null ? Math.round(hoursValue * rate * 100) / 100 : null,
       },
       include: {
         user: {
@@ -209,11 +213,15 @@ export async function POST(req) {
       where: { id: taskId },
       data: {
         loggedHours: {
-          increment: parseFloat(hours),
+          increment: hoursValue,
         },
       },
     });
-    
+
+    // Labour is part of project cost.
+    await syncProjectFinancials(task.projectId);
+
+    await logAction({ user: user, action: "CREATE", entity: "Timesheet", entityId: timesheet.id, summary: `Logged ${hoursValue}h on "${timesheet.task?.title}"` });
     return NextResponse.json(timesheet, { status: 201 });
   } catch (error) {
     console.error('Error creating timesheet:', error);

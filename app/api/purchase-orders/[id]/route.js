@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { canManageProject } from "@/lib/rbac";
+import { canManageProject, authorize } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 import { syncProjectFinancials } from "@/lib/financials";
 
 /**
@@ -11,7 +10,8 @@ import { syncProjectFinancials } from "@/lib/financials";
  */
 export async function GET(req, { params }) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize();
+    if (authResponse) return authResponse;
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -101,7 +101,8 @@ export async function GET(req, { params }) {
  */
 export async function PATCH(req, { params }) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize();
+    if (authResponse) return authResponse;
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -277,6 +278,7 @@ export async function PATCH(req, { params }) {
       await syncProjectFinancials(updatedPurchaseOrder.projectId);
     }
 
+    await logAction({ user: session.user, action: "STATUS", entity: "PurchaseOrder", entityId: updatedPurchaseOrder.id, summary: `Set purchase order ${updatedPurchaseOrder.number} to ${updatedPurchaseOrder.status.replace("_", " ").toLowerCase()}` });
     return NextResponse.json(updatedPurchaseOrder);
   } catch (error) {
     console.error("Error updating purchase order:", error);
@@ -293,7 +295,8 @@ export async function PATCH(req, { params }) {
  */
 export async function DELETE(req, { params }) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize();
+    if (authResponse) return authResponse;
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -347,6 +350,7 @@ export async function DELETE(req, { params }) {
     const cache = (await import("@/lib/cache")).default;
     cache.clear();
 
+    await logAction({ user: session.user, action: "DELETE", entity: "PurchaseOrder", entityId: id, summary: `Deleted purchase order ${purchaseOrder.number}` });
     return NextResponse.json({ success: true, message: "Purchase order deleted successfully" });
   } catch (error) {
     console.error("Error deleting purchase order:", error);

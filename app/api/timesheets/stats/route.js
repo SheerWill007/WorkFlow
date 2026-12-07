@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
+import { authorize } from "@/lib/rbac";
 import { PrismaClient } from '@prisma/client';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth';
 
 const prisma = new PrismaClient();
 
 export async function GET(request) {
-  const session = await getServerSession(authOptions);
+  const { session, response: authResponse } = await authorize();
+  if (authResponse) return authResponse;
 
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

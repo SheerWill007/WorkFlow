@@ -9,9 +9,8 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 const LINKS = [
   { label: "Features", href: "/#features" },
-  { label: "Workflow", href: "/#workflow" },
+  { label: "Journey", href: "/#journey" },
   { label: "Roles", href: "/#roles" },
-  { label: "Assistant", href: "/assistant" },
 ];
 
 /** Public header used on the landing, login, assistant and 404 pages. */

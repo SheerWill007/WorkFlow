@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
+import { syncProjectProgress } from "@/lib/financials";
 
 /**
  * GET /api/tasks
@@ -231,6 +233,9 @@ export async function POST(req) {
       },
     });
     
+    await syncProjectProgress(projectId);
+
+    await logAction({ user: authResult.user, action: "CREATE", entity: "Task", entityId: task.id, summary: `Created task "${task.title}" in ${task.project?.name ?? "a project"}` });
     return NextResponse.json(task, { status: 201 });
   } catch (error) {
     console.error('Error creating task:', error);

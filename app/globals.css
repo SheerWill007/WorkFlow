@@ -413,3 +413,28 @@
   animation-delay: 0.5s;
 }
 
+
+/* ---------- Print (invoices, bills) ---------- */
+/* Always print light, whatever theme is on screen. */
+@media print {
+  :root,
+  .dark {
+    --background: #ffffff;
+    --foreground: #121417;
+    --card: #ffffff;
+    --card-foreground: #121417;
+    --muted: #f3f4f1;
+    --muted-foreground: rgba(18, 20, 23, 0.62);
+    --accent: #f3f4f1;
+    --border: rgba(18, 20, 23, 0.14);
+    --brand: #b83e08;
+    --text-3: rgba(18, 20, 23, 0.5);
+    color-scheme: light;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  main {
+    padding-top: 0 !important;
+  }
+}

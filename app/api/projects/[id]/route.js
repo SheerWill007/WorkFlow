@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission, canManageProject } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 
 /**
  * GET /api/projects/[id]
@@ -187,7 +188,6 @@ export async function PATCH(req, context) {
       budget,
       totalRevenue,
       totalCost,
-      progressPct,
       memberIds,
     } = body;
     
@@ -203,7 +203,7 @@ export async function PATCH(req, context) {
     if (budget !== undefined) updateData.budget = budget ? parseFloat(budget) : null;
     if (totalRevenue !== undefined) updateData.totalRevenue = parseFloat(totalRevenue);
     if (totalCost !== undefined) updateData.totalCost = parseFloat(totalCost);
-    if (progressPct !== undefined) updateData.progressPct = parseInt(progressPct);
+    // progressPct is calculated from tasks (lib/financials.js), not typed in.
     
     // Handle member updates separately
     if (memberIds !== undefined) {
@@ -272,6 +272,7 @@ export async function PATCH(req, context) {
       },
     });
     
+    await logAction({ user: user, action: "UPDATE", entity: "Project", entityId: project.id, summary: `Updated project ${project.name}` });
     return NextResponse.json(project);
   } catch (error) {
     console.error('Error updating project:', error);
@@ -312,9 +313,11 @@ export async function DELETE(req, context) {
       }
     }
     
-    await prisma.project.delete({
+    const deleted = await prisma.project.delete({
       where: { id },
+      select: { name: true },
     });
+    await logAction({ user, action: "DELETE", entity: "Project", entityId: id, summary: `Deleted project ${deleted.name}` });
     
     return NextResponse.json({ message: 'Project deleted successfully' });
   } catch (error) {

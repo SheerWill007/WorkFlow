@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { priceLines } from "@/lib/documents";
+import { logAction, inr } from "@/lib/audit";
 
 /**
  * GET /api/purchase-orders
@@ -168,6 +170,7 @@ export async function POST(req) {
     }
     
     // Build purchase order data
+    const priced = priceLines(lines || []);
     const purchaseOrderData = {
       number,
       partnerId: partnerId || null,
@@ -177,30 +180,20 @@ export async function POST(req) {
       status: status || 'DRAFT',
       currency: currency || 'INR',
       note: note || null,
-      subtotal: parseFloat(subtotal) || 0,
-      taxTotal: parseFloat(taxTotal) || 0,
-      total: parseFloat(total) || 0,
+      // Totals are always computed here from quantity × unit price, never trusted from the browser.
+      subtotal: priced.subtotal,
+      taxTotal: priced.taxTotal,
+      total: priced.total,
       requestedById: user.id,
       requestedAt: new Date(),
     };
     
-    console.log("Creating purchase order:", purchaseOrderData);
     
     // Create purchase order with lines and activity log
     const purchaseOrder = await prisma.purchaseOrder.create({
       data: {
         ...purchaseOrderData,
-        lines: lines && lines.length > 0 ? {
-          create: lines.map(line => ({
-            productId: line.productId || null,
-            description: line.description,
-            quantity: parseFloat(line.quantity) || 1,
-            unit: line.unit,
-            unitPrice: parseFloat(line.unitPrice),
-            taxPercent: line.taxPercent ? parseFloat(line.taxPercent) : null,
-            amount: parseFloat(line.amount),
-          })),
-        } : undefined,
+        lines: priced.lines.length > 0 ? { create: priced.lines } : undefined,
         activities: {
           create: {
             userId: user.id,
@@ -251,6 +244,7 @@ export async function POST(req) {
     });
     
     console.log("Purchase order created successfully:", purchaseOrder.id);
+    await logAction({ user: user, action: "CREATE", entity: "PurchaseOrder", entityId: purchaseOrder.id, summary: `Created purchase order ${purchaseOrder.number} (${inr(purchaseOrder.total)})` });
     return NextResponse.json(purchaseOrder, { status: 201 });
   } catch (error) {
     console.error('Error creating purchase order:', error);

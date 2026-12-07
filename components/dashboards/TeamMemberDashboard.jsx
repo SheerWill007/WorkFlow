@@ -276,12 +276,12 @@ export default function TeamMemberDashboard({ user }) {
                       <Badge
                         variant="outline"
                         className={
-                          timesheet.billable
+                          timesheet.isBillable
                             ? "bg-green-500/10 text-green-600 border-green-500/20"
                             : "bg-gray-500/10 text-gray-600 border-gray-500/20"
                         }
                       >
-                        {timesheet.billable ? "Billable" : "Non-billable"}
+                        {timesheet.isBillable ? "Billable" : "Non-billable"}
                       </Badge>
                     </div>
                   </div>

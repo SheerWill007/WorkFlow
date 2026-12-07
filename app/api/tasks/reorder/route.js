@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { syncProjectProgress } from "@/lib/financials";
 
 /**
  * POST /api/tasks/reorder
@@ -132,6 +133,8 @@ export async function POST(req) {
       });
     }
     
+    if (oldStatus !== newStatus) await syncProjectProgress(task.projectId);
+
     // Fetch updated tasks for the project
     const updatedTasks = await prisma.task.findMany({
       where: {

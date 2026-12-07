@@ -252,7 +252,7 @@ export default function NewInvoicePage() {
                   className="bg-muted"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Automatically set to today's date
+                  Automatically set to today&apos;s date
                 </p>
               </div>
 

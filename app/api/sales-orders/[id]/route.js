@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { authorize } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 import prisma from "@/lib/prisma";
 import { syncProjectFinancials } from "@/lib/financials";
 
@@ -10,7 +10,8 @@ import { syncProjectFinancials } from "@/lib/financials";
  */
 export async function GET(req, { params }) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize();
+    if (authResponse) return authResponse;
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -94,7 +95,8 @@ export async function GET(req, { params }) {
  */
 export async function PATCH(req, { params }) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize();
+    if (authResponse) return authResponse;
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -181,6 +183,7 @@ export async function PATCH(req, { params }) {
       await syncProjectFinancials(updatedSalesOrder.projectId);
     }
 
+    await logAction({ user: session.user, action: "STATUS", entity: "SalesOrder", entityId: updatedSalesOrder.id, summary: `Set sales order ${updatedSalesOrder.number} to ${updatedSalesOrder.status.replace("_", " ").toLowerCase()}` });
     return NextResponse.json(updatedSalesOrder);
   } catch (error) {
     console.error("Error updating sales order:", error);
@@ -197,7 +200,8 @@ export async function PATCH(req, { params }) {
  */
 export async function DELETE(req, { params }) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize();
+    if (authResponse) return authResponse;
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -244,6 +248,7 @@ export async function DELETE(req, { params }) {
     const cache = (await import("@/lib/cache")).default;
     cache.clear();
 
+    await logAction({ user: session.user, action: "DELETE", entity: "SalesOrder", entityId: id, summary: `Deleted sales order ${salesOrder.number}` });
     return NextResponse.json({ success: true, message: "Sales order deleted successfully" });
   } catch (error) {
     console.error("Error deleting sales order:", error);

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { authorize } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
 
 // Update a record
 export async function PATCH(req, context) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize({ roles: ["ADMIN"] });
+    if (authResponse) return authResponse;
 
     if (!session?.user || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
@@ -84,7 +84,8 @@ export async function PATCH(req, context) {
 // Delete a record
 export async function DELETE(req, context) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize({ roles: ["ADMIN"] });
+    if (authResponse) return authResponse;
 
     if (!session?.user || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
+import { syncProjectFinancials, projectIdForTask } from "@/lib/financials";
 
 /**
  * GET /api/timesheets/[id]
@@ -129,7 +131,13 @@ export async function PATCH(req, context) {
     // Prepare update data
     const updateData = {};
     if (date !== undefined) updateData.date = new Date(date);
-    if (hours !== undefined) updateData.hours = parseFloat(hours);
+    if (hours !== undefined) {
+      updateData.hours = parseFloat(hours);
+      // Keep the cost in step with the hours, using the rate captured when it was logged.
+      if (existingTimesheet.rate !== null) {
+        updateData.amount = Math.round(parseFloat(hours) * Number(existingTimesheet.rate) * 100) / 100;
+      }
+    }
     if (billable !== undefined) updateData.isBillable = Boolean(billable);
     
     // If hours changed, update task logged hours
@@ -171,7 +179,10 @@ export async function PATCH(req, context) {
         },
       },
     });
-    
+
+    await syncProjectFinancials(timesheet.task?.project?.id);
+
+    await logAction({ user: user, action: "UPDATE", entity: "Timesheet", entityId: timesheet.id, summary: `Edited a timesheet entry (${Number(timesheet.hours)}h on "${timesheet.task?.title}")` });
     return NextResponse.json(timesheet);
   } catch (error) {
     console.error('Error updating timesheet:', error);
@@ -233,7 +244,10 @@ export async function DELETE(req, context) {
     await prisma.timesheet.delete({
       where: { id },
     });
-    
+
+    await syncProjectFinancials(await projectIdForTask(timesheet.taskId));
+
+    await logAction({ user: user, action: "DELETE", entity: "Timesheet", entityId: id, summary: `Deleted a ${Number(timesheet.hours)}h timesheet entry` });
     return NextResponse.json({ message: 'Timesheet deleted successfully' });
   } catch (error) {
     console.error('Error deleting timesheet:', error);

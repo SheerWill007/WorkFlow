@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { authorize } from "@/lib/rbac";
 import prisma from '@/lib/prisma';
 
 // GET: Fetch all activities for a purchase order
 export async function GET(request, { params }) {
-  const session = await getServerSession(authOptions);
+  const { session, response: authResponse } = await authorize();
+  if (authResponse) return authResponse;
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -45,7 +45,8 @@ export async function GET(request, { params }) {
 
 // POST: Add a new activity (comment, tag, etc.)
 export async function POST(request, { params }) {
-  const session = await getServerSession(authOptions);
+  const { session, response: authResponse } = await authorize();
+  if (authResponse) return authResponse;
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

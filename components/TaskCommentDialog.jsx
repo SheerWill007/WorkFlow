@@ -27,6 +27,7 @@ import {
   Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import TaskAttachments from "@/components/TaskAttachments";
 
 export default function TaskCommentDialog({ isOpen, onClose, task, userId, userRole }) {
   const [loading, setLoading] = useState(false);
@@ -206,6 +207,8 @@ export default function TaskCommentDialog({ isOpen, onClose, task, userId, userR
             )}
           </CardContent>
         </Card>
+
+        {task?.id && <TaskAttachments taskId={task.id} userId={userId} userRole={userRole} />}
 
         <Separator />
 

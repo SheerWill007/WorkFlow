@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { authorize } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
 
 // Get all records from a table
 export async function GET(req, context) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize({ roles: ["ADMIN"] });
+    if (authResponse) return authResponse;
 
     if (!session?.user || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
@@ -62,7 +62,8 @@ export async function GET(req, context) {
 // Create a new record
 export async function POST(req, context) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize({ roles: ["ADMIN"] });
+    if (authResponse) return authResponse;
 
     if (!session?.user || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });

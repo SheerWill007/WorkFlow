@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { authorize } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 import prisma from "@/lib/prisma";
 
 async function handleApproveReject(req, params) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize();
+    if (authResponse) return authResponse;
     
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -115,6 +116,13 @@ async function handleApproveReject(req, params) {
       await syncProjectFinancials(updatedSalesOrder.projectId);
     }
 
+    await logAction({
+      user: session.user,
+      action: newStatus === "CANCELLED" ? "REJECT" : "APPROVE",
+      entity: "SalesOrder",
+      entityId: updatedSalesOrder.id,
+      summary: `${newStatus === "CANCELLED" ? "Rejected" : newStatus === "CONFIRMED" ? "Confirmed" : "Approved"} sales order ${updatedSalesOrder.number} (${inr(updatedSalesOrder.total)})`,
+    });
     return NextResponse.json(updatedSalesOrder);
   } catch (error) {
     console.error("Error approving/rejecting sales order:", error);

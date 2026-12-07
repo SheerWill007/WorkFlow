@@ -1,6 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import prisma from "@/lib/prisma";
-import { requirePermission } from "@/lib/rbac";
+import { requirePermission, requireAuth, hasPermission } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
+import { syncProjectFinancials } from "@/lib/financials";
+import { sendExpenseDecisionEmail } from "@/lib/email";
 
 /**
  * GET /api/expenses/[id]
@@ -73,8 +76,9 @@ export async function GET(req, context) {
  * Update an expense
  */
 export async function PATCH(req, context) {
-  const authResult = await requirePermission(req, 'expenses', 'update');
-  
+  // Editing needs expenses:update, approving needs expenses:approve (checked below).
+  const authResult = await requireAuth(req);
+
   if (authResult.error) {
     return NextResponse.json(
       { error: authResult.error },
@@ -114,7 +118,16 @@ export async function PATCH(req, context) {
       receiptUrl,
       approved,
     } = body;
-    
+
+    const wantsApprovalChange = approved !== undefined && approved !== existingExpense.approved;
+    const editsFields = [description, amount, date, billable, receiptUrl].some((v) => v !== undefined);
+    if (wantsApprovalChange && !hasPermission(user.role, 'expenses', 'approve')) {
+      return NextResponse.json({ error: 'You cannot approve expenses' }, { status: 403 });
+    }
+    if (editsFields && !hasPermission(user.role, 'expenses', 'update')) {
+      return NextResponse.json({ error: 'Forbidden - Insufficient permissions' }, { status: 403 });
+    }
+
     // Team members can only update their own expenses and only if pending
     if (user.role === 'TEAM_MEMBER') {
       if (existingExpense.createdById !== user.id) {
@@ -196,7 +209,32 @@ export async function PATCH(req, context) {
         },
       },
     });
-    
+
+    // Approved expenses count towards project cost.
+    if (wantsApprovalChange || (amount !== undefined && existingExpense.approved)) {
+      await syncProjectFinancials(existingExpense.projectId);
+    }
+
+    // Let the person who filed it know the decision (sent after the response).
+    if (wantsApprovalChange && expense.createdBy?.email && expense.createdBy.id !== user.id) {
+      after(() =>
+        sendExpenseDecisionEmail({
+          to: expense.createdBy.email,
+          name: expense.createdBy.name,
+          description: expense.description,
+          amount: expense.amount,
+          approved: Boolean(expense.approved),
+        })
+      );
+    }
+
+    await logAction({
+      user: user,
+      action: wantsApprovalChange ? (expense.approved ? "APPROVE" : "REJECT") : "UPDATE",
+      entity: "Expense",
+      entityId: expense.id,
+      summary: `${wantsApprovalChange ? (expense.approved ? "Approved" : "Un-approved") : "Edited"} expense "${expense.description}" (${inr(expense.amount)})`,
+    });
     return NextResponse.json(expense);
   } catch (error) {
     console.error('Error updating expense:', error);
@@ -257,7 +295,10 @@ export async function DELETE(req, context) {
     await prisma.expense.delete({
       where: { id },
     });
-    
+
+    if (expense.approved) await syncProjectFinancials(expense.projectId);
+
+    await logAction({ user: user, action: "DELETE", entity: "Expense", entityId: id, summary: `Deleted expense "${expense.description}" (${inr(expense.amount)})` });
     return NextResponse.json({ message: 'Expense deleted successfully' });
   } catch (error) {
     console.error('Error deleting expense:', error);

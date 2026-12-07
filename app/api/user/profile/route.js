@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
+import { authorize } from "@/lib/rbac";
 import prisma from "@/lib/prisma";
-import { authOptions } from "@/lib/auth";
+
+/** Roles a person may choose for themselves at first sign-in. ADMIN is never self-selected. */
+const SELF_SELECTABLE_ROLES = ["PROJECT_MANAGER", "TEAM_MEMBER", "SALES", "FINANCE"];
 
 export async function GET(req) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize({ allowUnapproved: true });
+    if (authResponse) return authResponse;
 
     if (!session?.user?.email) {
       return NextResponse.json(
@@ -50,7 +53,8 @@ export async function GET(req) {
 
 export async function PUT(req) {
   try {
-    const session = await getServerSession(authOptions);
+    const { session, response: authResponse } = await authorize({ allowUnapproved: true });
+    if (authResponse) return authResponse;
 
     if (!session?.user?.email) {
       return NextResponse.json(
@@ -69,22 +73,9 @@ export async function PUT(req) {
       );
     }
 
-    if (!role || !["ADMIN", "PROJECT_MANAGER", "TEAM_MEMBER", "SALES", "FINANCE"].includes(role)) {
-      return NextResponse.json(
-        { error: "Invalid role" },
-        { status: 400 }
-      );
-    }
-
-    // Check if user exists and get current data
     const existingUser = await prisma.user.findUnique({
-      where: { email: session.user.email },
-      select: { 
-        id: true, 
-        role: true, 
-        isApproved: true,
-        password: true // Check if this is a credentials-based user
-      }
+      where: { id: session.user.id },
+      select: { id: true, role: true },
     });
 
     if (!existingUser) {
@@ -94,25 +85,41 @@ export async function PUT(req) {
       );
     }
 
-    // Prepare update data
-    const updateData = {
-      name: name.trim(),
-      role,
-      hourlyRate: hourlyRate ? parseFloat(hourlyRate) : null,
-      avatarUrl: avatarUrl && avatarUrl.trim() !== "" ? avatarUrl.trim() : null,
-    };
+    // Roles: a user may pick their role once (first sign-in with Google), never ADMIN.
+    // After that only an admin can change it, from the Users page.
+    const updateData = { name: name.trim() };
+    if (role && role !== existingUser.role) {
+      if (existingUser.role) {
+        return NextResponse.json(
+          { error: "Only an admin can change your role." },
+          { status: 403 }
+        );
+      }
+      if (!SELF_SELECTABLE_ROLES.includes(role)) {
+        return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+      }
+      updateData.role = role; // still needs admin approval
+    }
 
-    // If this is a new OAuth user setting their role for the first time
-    // (role was null and isApproved is false), keep isApproved as false
-    // ALL roles require admin approval for OAuth users
-    if (!existingUser.role && !existingUser.isApproved && !existingUser.password) {
-      // OAuth user setting role for first time - requires admin approval
-      // Keep isApproved as false for all roles
+    if (hourlyRate !== undefined) {
+      const rate = hourlyRate === null || hourlyRate === "" ? null : Number(hourlyRate);
+      if (rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 1000000)) {
+        return NextResponse.json({ error: "Hourly rate must be a positive number" }, { status: 400 });
+      }
+      updateData.hourlyRate = rate;
+    }
+
+    if (avatarUrl !== undefined) {
+      const url = typeof avatarUrl === "string" ? avatarUrl.trim() : "";
+      if (url && !/^(https:\/\/|\/uploads\/)/.test(url)) {
+        return NextResponse.json({ error: "Invalid avatar URL" }, { status: 400 });
+      }
+      updateData.avatarUrl = url || null;
     }
 
     // Update user
     const updatedUser = await prisma.user.update({
-      where: { email: session.user.email },
+      where: { id: existingUser.id },
       data: updateData,
       select: {
         id: true,

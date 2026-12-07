@@ -3,8 +3,11 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Pooled connection used by the running app
+  url       = env("DATABASE_URL")
+  // Direct (non-pooled) connection used by `prisma migrate`
+  directUrl = env("DIRECT_URL")
 }
 
 ///////////////////////
@@ -98,6 +101,8 @@ model User {
 
   managedProjects ProjectManager[]
   projectsManaged Project[] @relation("ProjectManager")
+  auditLogs       AuditLog[]
+  assistantConversations AssistantConversation[]
 }
 
 model Partner {
@@ -554,6 +559,44 @@ model Payment {
   @@index([partnerId])
   @@index([invoiceId])
   @@index([vendorBillId])
+}
+
+///////////////////////
+// Audit log
+///////////////////////
+// One row per change someone makes (create, update, delete, approve, payment...).
+model AuditLog {
+  id        String   @id @default(uuid())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId    String?
+  action    String   // CREATE, UPDATE, DELETE, APPROVE, REJECT, STATUS, PAYMENT, LOGIN...
+  entity    String   // Project, Task, SalesOrder, CustomerInvoice, VendorBill, Payment, User...
+  entityId  String?
+  summary   String   // Human-readable, e.g. "Approved expense Client visit travel (₹3,800)"
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([userId])
+}
+
+///////////////////////
+// AI assistant
+///////////////////////
+// One chat with the assistant. The messages live in the Claude Managed Agents
+// session (sessionId); this row ties it to its owner and gives it a title.
+model AssistantConversation {
+  id          String   @id @default(uuid())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  sessionId   String   @unique
+  title       String
+  contextDate String?  // date last given to the assistant as "today" (yyyy-mm-dd)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, updatedAt])
 }
 
 ///////////////////////

@@ -1,29 +1,35 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth";
+import { signupApiSchema } from "@/lib/validations";
 
+/**
+ * POST /api/auth/signup
+ * Create an account. Every new account waits for an admin to approve it,
+ * and nobody can sign themselves up as ADMIN.
+ */
 export async function POST(req) {
   try {
-    const { email, password, name, role } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const parsed = signupApiSchema.safeParse({
+      ...body,
+      email: typeof body.email === "string" ? body.email.trim().toLowerCase() : body.email,
+      name: typeof body.name === "string" ? body.name.trim() : body.name,
+    });
 
-    // Validation
-    if (!email || !password) {
+    if (!parsed.success) {
+      const first = parsed.error.issues[0];
       return NextResponse.json(
-        { error: "Email and password are required" },
+        { error: first?.message ?? "Invalid sign-up details", field: first?.path?.[0] },
         { status: 400 }
       );
     }
 
-    if (password.length < 6) {
-      return NextResponse.json(
-        { error: "Password must be at least 6 characters long" },
-        { status: 400 }
-      );
-    }
+    const { email, password, name, role } = parsed.data;
 
-    // Check if user already exists
-    const existingUser = await prisma.user.findUnique({
-      where: { email }
+    const existingUser = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: "insensitive" } },
+      select: { id: true },
     });
 
     if (existingUser) {
@@ -33,20 +39,13 @@ export async function POST(req) {
       );
     }
 
-    // Hash password
-    const hashedPassword = await hashPassword(password);
-
-    // All users require admin approval regardless of role
-    const isAutoApproved = false;
-
-    // Create user with default role
     const user = await prisma.user.create({
       data: {
         email,
-        password: hashedPassword,
-        name: name || null,
-        role: role || "TEAM_MEMBER", // Default role
-        isApproved: isAutoApproved, // All users need approval
+        password: await hashPassword(password),
+        name,
+        role,
+        isApproved: false,
         approvedAt: null,
       },
       select: {
@@ -56,15 +55,11 @@ export async function POST(req) {
         role: true,
         isApproved: true,
         createdAt: true,
-      }
+      },
     });
 
     return NextResponse.json(
-      {
-        message: "User created successfully",
-        user,
-        needsApproval: true, // Always needs approval
-      },
+      { message: "User created successfully", user, needsApproval: true },
       { status: 201 }
     );
   } catch (error) {

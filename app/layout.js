@@ -2,6 +2,7 @@ import { Inter, Space_Grotesk, Fraunces, JetBrains_Mono } from "next/font/google
 import "./globals.css";
 import BackgroundWrapper from "@/components/BackgroundWrapper";
 import AuthProvider from "@/components/AuthProvider";
+import AppToaster from "@/components/AppToaster";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -64,6 +65,7 @@ export default function RootLayout({ children }) {
           <BackgroundWrapper>
             {children}
           </BackgroundWrapper>
+          <AppToaster />
         </AuthProvider>
       </body>
     </html>

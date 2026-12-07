@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 
 /**
  * GET /api/projects
@@ -98,6 +99,7 @@ export async function GET(req) {
             id: true,
             status: true,
             priority: true,
+            deadline: true,
           },
         },
         _count: {
@@ -119,6 +121,8 @@ export async function GET(req) {
       const completedTasks = project.tasks.filter(t => t.status === 'DONE').length;
       const inProgressTasks = project.tasks.filter(t => t.status === 'IN_PROGRESS').length;
       const blockedTasks = project.tasks.filter(t => t.status === 'BLOCKED').length;
+      const now = new Date();
+      const overdueTasks = project.tasks.filter(t => t.deadline && new Date(t.deadline) < now && t.status !== 'DONE').length;
       
       return {
         ...project,
@@ -127,6 +131,7 @@ export async function GET(req) {
           completedTasks,
           inProgressTasks,
           blockedTasks,
+          overdueTasks,
           completionRate: totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0,
         },
       };
@@ -225,6 +230,7 @@ export async function POST(req) {
       },
     });
     
+    await logAction({ user: user, action: "CREATE", entity: "Project", entityId: project.id, summary: `Created project ${project.name}` });
     return NextResponse.json(project, { status: 201 });
   } catch (error) {
     console.error('Error creating project:', error);
