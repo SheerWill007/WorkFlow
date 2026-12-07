@@ -10,6 +10,9 @@ import { spawnSync } from "node:child_process";
 import { applyEnvFallbacks } from "../lib/env-fallbacks.mjs";
 
 const env = applyEnvFallbacks({ ...process.env, PRISMA_HIDE_UPDATE_MESSAGE: "1" });
+// Vercel's build image sets an npm option ("cache-dir") that current npm no longer
+// knows; passing it on makes every npx call below print the same warning.
+for (const name of Object.keys(env)) if (name.toLowerCase() === "npm_config_cache_dir") delete env[name];
 
 const REQUIRED = {
   DATABASE_URL: "Postgres connection string (Neon: the pooled URL)",
