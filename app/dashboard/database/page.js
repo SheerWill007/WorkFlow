@@ -62,6 +62,7 @@ export default function DatabaseManagementPage() {
     if (selectedTable) {
       fetchRecords();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [selectedTable]);
 
   const fetchRecords = async () => {

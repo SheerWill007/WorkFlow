@@ -68,7 +68,7 @@ export default function UsersPage() {
     }
 
     fetchUsers();
-  }, [status, session]);
+  }, [status, session, router]);
 
   const fetchUsers = async () => {
     try {

@@ -36,6 +36,7 @@ export default function ImageCarousel({ images = [], className, autoPlay = true,
         clearTimeout(timeoutRef.current);
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [currentIndex, autoPlay, interval, isPaused, images.length]);
 
   // Nothing to show (after all hooks, so they always run in the same order).

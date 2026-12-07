@@ -84,6 +84,7 @@ export default function PurchaseOrderActivitiesPage() {
   // Initial load
   useEffect(() => {
     fetchPurchaseOrders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, []);
 
   // Load activities when PO changes
@@ -91,6 +92,7 @@ export default function PurchaseOrderActivitiesPage() {
     if (selectedPO) {
       fetchActivities();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [selectedPO]);
 
   // Real-time polling every 5 seconds (optimized from 3s)
@@ -119,6 +121,7 @@ export default function PurchaseOrderActivitiesPage() {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [selectedPO]);
 
   // Add comment

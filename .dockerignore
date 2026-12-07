@@ -39,3 +39,10 @@ Thumbs.db
 .gitlab-ci.yml
 .travis.yml
 Jenkinsfile
+
+# Tests are not part of the image
+tests
+playwright-report
+test-results
+playwright.config.mjs
+vitest.config.mjs

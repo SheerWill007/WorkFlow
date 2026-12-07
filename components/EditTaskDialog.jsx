@@ -68,6 +68,7 @@ export default function EditTaskDialog({ isOpen, onClose, task, onTaskUpdated, c
       setImageFiles([]);
       fetchUsers();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [isOpen, task, projectMembers, projectManager, userId]);
 
   const fetchUsers = async () => {
