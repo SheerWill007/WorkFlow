@@ -11,7 +11,6 @@ const LINKS = [
   { label: "Features", href: "/#features" },
   { label: "Workflow", href: "/#workflow" },
   { label: "Roles", href: "/#roles" },
-  { label: "Assistant", href: "/assistant" },
 ];
 
 /** Public header used on the landing, login, assistant and 404 pages. */

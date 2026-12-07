@@ -48,7 +48,7 @@ const I = {
   activity: { label: "Order Activity", href: "/dashboard/sales-orders/activities", icon: Activity },
   logs: { label: "Audit Log", href: "/dashboard/logs", icon: ScrollText },
   database: { label: "Database", href: "/dashboard/database", icon: Database },
-  assistant: { label: "Assistant", href: "/assistant", icon: Sparkles },
+  assistant: { label: "Assistant", href: "/dashboard/assistant", icon: Sparkles },
 };
 
 // Main links first; anything after `main` goes into the "More" menu.

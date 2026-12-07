@@ -52,6 +52,7 @@ async function wipe() {
   // Children before parents.
   await prisma.$transaction([
     prisma.auditLog.deleteMany(),
+    prisma.assistantConversation.deleteMany(),
     prisma.payment.deleteMany(),
     prisma.invoiceLine.deleteMany(),
     prisma.customerInvoice.deleteMany(),

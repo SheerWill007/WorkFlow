@@ -93,7 +93,7 @@ export default function NotFound() {
                   { 
                     icon: Sparkles, 
                     label: "AI Assistant", 
-                    href: "/assistant",
+                    href: "/dashboard/assistant",
                     color: "text-cyan-600 dark:text-cyan-400"
                   }
                 ].map((link, idx) => (
