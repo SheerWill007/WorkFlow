@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 import { syncProjectFinancials } from "@/lib/financials";
 
 /**
@@ -220,6 +221,7 @@ export async function POST(req) {
     // Labour is part of project cost.
     await syncProjectFinancials(task.projectId);
 
+    await logAction({ user: user, action: "CREATE", entity: "Timesheet", entityId: timesheet.id, summary: `Logged ${hoursValue}h on "${timesheet.task?.title}"` });
     return NextResponse.json(timesheet, { status: 201 });
   } catch (error) {
     console.error('Error creating timesheet:', error);

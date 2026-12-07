@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { logAction } from "@/lib/audit";
+
+const ROLES = ["ADMIN", "PROJECT_MANAGER", "TEAM_MEMBER", "SALES", "FINANCE"];
 
 /**
  * GET /api/users/[id]
@@ -77,9 +80,24 @@ export async function PATCH(req, context) {
     const { role, hourlyRate, name } = body;
 
     const updateData = {};
-    if (role !== undefined) updateData.role = role;
-    if (hourlyRate !== undefined) updateData.hourlyRate = hourlyRate;
-    if (name !== undefined) updateData.name = name;
+    if (role !== undefined) {
+      if (!ROLES.includes(role)) {
+        return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+      }
+      // Keep at least one way back in: admins can't remove their own admin role.
+      if (params.id === authResult.user.id && role !== 'ADMIN') {
+        return NextResponse.json({ error: "You can't remove your own admin role" }, { status: 400 });
+      }
+      updateData.role = role;
+    }
+    if (hourlyRate !== undefined) {
+      const rate = hourlyRate === null || hourlyRate === '' ? null : Number(hourlyRate);
+      if (rate !== null && (!Number.isFinite(rate) || rate < 0)) {
+        return NextResponse.json({ error: 'Hourly rate must be a positive number' }, { status: 400 });
+      }
+      updateData.hourlyRate = rate;
+    }
+    if (name !== undefined) updateData.name = String(name).trim().slice(0, 100);
 
     const user = await prisma.user.update({
       where: { id: params.id },
@@ -94,6 +112,13 @@ export async function PATCH(req, context) {
       },
     });
 
+    await logAction({
+      user: authResult.user,
+      action: 'UPDATE',
+      entity: 'User',
+      entityId: user.id,
+      summary: role !== undefined ? `Set ${user.name || user.email}'s role to ${user.role.replace('_', ' ').toLowerCase()}` : `Updated ${user.name || user.email}`,
+    });
     return NextResponse.json(user);
   } catch (error) {
     console.error('Error updating user:', error);
@@ -128,9 +153,11 @@ export async function DELETE(req, context) {
       );
     }
 
-    await prisma.user.delete({
+    const deleted = await prisma.user.delete({
       where: { id: params.id },
+      select: { name: true, email: true },
     });
+    await logAction({ user: authResult.user, action: 'DELETE', entity: 'User', entityId: params.id, summary: `Deleted user ${deleted.name || deleted.email}` });
 
     return NextResponse.json({ success: true, message: 'User deleted successfully' });
   } catch (error) {

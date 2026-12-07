@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission, requireAuth, hasPermission } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 import { syncProjectFinancials } from "@/lib/financials";
 import { sendExpenseDecisionEmail } from "@/lib/email";
 
@@ -227,6 +228,13 @@ export async function PATCH(req, context) {
       );
     }
 
+    await logAction({
+      user: user,
+      action: wantsApprovalChange ? (expense.approved ? "APPROVE" : "REJECT") : "UPDATE",
+      entity: "Expense",
+      entityId: expense.id,
+      summary: `${wantsApprovalChange ? (expense.approved ? "Approved" : "Un-approved") : "Edited"} expense "${expense.description}" (${inr(expense.amount)})`,
+    });
     return NextResponse.json(expense);
   } catch (error) {
     console.error('Error updating expense:', error);
@@ -290,6 +298,7 @@ export async function DELETE(req, context) {
 
     if (expense.approved) await syncProjectFinancials(expense.projectId);
 
+    await logAction({ user: user, action: "DELETE", entity: "Expense", entityId: id, summary: `Deleted expense "${expense.description}" (${inr(expense.amount)})` });
     return NextResponse.json({ message: 'Expense deleted successfully' });
   } catch (error) {
     console.error('Error deleting expense:', error);

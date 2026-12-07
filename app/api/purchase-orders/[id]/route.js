@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { canManageProject, authorize } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 import { syncProjectFinancials } from "@/lib/financials";
 
 /**
@@ -277,6 +278,7 @@ export async function PATCH(req, { params }) {
       await syncProjectFinancials(updatedPurchaseOrder.projectId);
     }
 
+    await logAction({ user: session.user, action: "STATUS", entity: "PurchaseOrder", entityId: updatedPurchaseOrder.id, summary: `Set purchase order ${updatedPurchaseOrder.number} to ${updatedPurchaseOrder.status.replace("_", " ").toLowerCase()}` });
     return NextResponse.json(updatedPurchaseOrder);
   } catch (error) {
     console.error("Error updating purchase order:", error);
@@ -348,6 +350,7 @@ export async function DELETE(req, { params }) {
     const cache = (await import("@/lib/cache")).default;
     cache.clear();
 
+    await logAction({ user: session.user, action: "DELETE", entity: "PurchaseOrder", entityId: id, summary: `Deleted purchase order ${purchaseOrder.number}` });
     return NextResponse.json({ success: true, message: "Purchase order deleted successfully" });
   } catch (error) {
     console.error("Error deleting purchase order:", error);

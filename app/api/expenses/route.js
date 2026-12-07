@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 
 /**
  * GET /api/expenses
@@ -173,6 +174,7 @@ export async function POST(req) {
       },
     });
     
+    await logAction({ user: user, action: "CREATE", entity: "Expense", entityId: expense.id, summary: `Submitted expense "${expense.description}" (${inr(expense.amount)})` });
     return NextResponse.json(expense, { status: 201 });
   } catch (error) {
     console.error('Error creating expense:', error);

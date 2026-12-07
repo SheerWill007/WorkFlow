@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { logAction, inr } from "@/lib/audit";
 import { syncProjectFinancials, projectIdForTask } from "@/lib/financials";
 
 /**
@@ -181,6 +182,7 @@ export async function PATCH(req, context) {
 
     await syncProjectFinancials(timesheet.task?.project?.id);
 
+    await logAction({ user: user, action: "UPDATE", entity: "Timesheet", entityId: timesheet.id, summary: `Edited a timesheet entry (${Number(timesheet.hours)}h on "${timesheet.task?.title}")` });
     return NextResponse.json(timesheet);
   } catch (error) {
     console.error('Error updating timesheet:', error);
@@ -245,6 +247,7 @@ export async function DELETE(req, context) {
 
     await syncProjectFinancials(await projectIdForTask(timesheet.taskId));
 
+    await logAction({ user: user, action: "DELETE", entity: "Timesheet", entityId: id, summary: `Deleted a ${Number(timesheet.hours)}h timesheet entry` });
     return NextResponse.json({ message: 'Timesheet deleted successfully' });
   } catch (error) {
     console.error('Error deleting timesheet:', error);
