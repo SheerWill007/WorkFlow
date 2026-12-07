@@ -47,10 +47,12 @@ export default function TimesheetsPage() {
       fetchTimesheets();
       fetchProjects();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [status]);
 
   useEffect(() => {
     applyFilters();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [timesheets, filterProject, filterBillable]);
 
   const fetchTimesheets = async () => {

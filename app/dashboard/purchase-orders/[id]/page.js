@@ -145,6 +145,7 @@ export default function PurchaseOrderDetailPage() {
       fetchPurchaseOrder();
       fetchActivities();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [authStatus, poId]);
 
   const fetchPurchaseOrder = async () => {

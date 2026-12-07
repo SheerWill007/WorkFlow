@@ -48,10 +48,12 @@ export default function ExpensesPage() {
       fetchExpenses();
       fetchProjects();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [status]);
 
   useEffect(() => {
     applyFilters();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [expenses, filterProject, filterApproved]);
 
   const fetchExpenses = async () => {

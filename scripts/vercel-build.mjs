@@ -9,7 +9,7 @@
 import { spawnSync } from "node:child_process";
 import { applyEnvFallbacks } from "../lib/env-fallbacks.mjs";
 
-const env = applyEnvFallbacks({ ...process.env });
+const env = applyEnvFallbacks({ ...process.env, PRISMA_HIDE_UPDATE_MESSAGE: "1" });
 
 const REQUIRED = {
   DATABASE_URL: "Postgres connection string (Neon: the pooled URL)",
@@ -29,9 +29,8 @@ if (missing.length) {
   console.error("\nAdd them in Vercel → Project → Settings → Environment Variables, then redeploy.\n");
   process.exit(1);
 }
-for (const [name, why] of Object.entries(RECOMMENDED)) {
-  if (!env[name]) console.warn(`[vercel-build] ${name} is not set: ${why}`);
-}
+const off = Object.entries(RECOMMENDED).filter(([name]) => !env[name]);
+if (off.length) console.log(`Optional settings not set (those features stay off): ${off.map(([name]) => name).join(", ")}`);
 
 function run(command, args) {
   console.log(`\n> ${command} ${args.join(" ")}`);
@@ -39,6 +38,6 @@ function run(command, args) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-run("npx", ["prisma", "generate"]);
+run("npx", ["prisma", "generate", "--no-hints"]);
 run("npx", ["prisma", "migrate", "deploy"]);
 run("npx", ["next", "build", "--webpack"]);

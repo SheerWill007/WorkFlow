@@ -306,6 +306,7 @@ export default function ProjectsPage() {
       }
       fetchProjects();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [status, activeFilter, session, router]);
 
   const fetchProjects = async () => {

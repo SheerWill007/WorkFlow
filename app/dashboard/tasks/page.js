@@ -91,6 +91,7 @@ export default function TasksPage() {
       fetchTasks();
       fetchProjects();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [status, activeTab]);
 
   const fetchTasks = async () => {

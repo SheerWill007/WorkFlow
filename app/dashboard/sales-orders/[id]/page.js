@@ -88,6 +88,7 @@ export default function SalesOrderDetailPage() {
     if (authStatus === "authenticated" && soId) {
       fetchSalesOrder();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [authStatus, soId]);
 
   const fetchSalesOrder = async () => {

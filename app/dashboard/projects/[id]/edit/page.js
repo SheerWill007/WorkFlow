@@ -53,6 +53,7 @@ export default function EditProjectPage() {
       fetchProject();
       fetchUsers();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [status, projectId]);
 
   const fetchProject = async () => {

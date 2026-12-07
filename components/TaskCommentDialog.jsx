@@ -40,6 +40,7 @@ export default function TaskCommentDialog({ isOpen, onClose, task, userId, userR
     if (isOpen && task) {
       fetchComments();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [isOpen, task]);
 
   const fetchComments = async () => {

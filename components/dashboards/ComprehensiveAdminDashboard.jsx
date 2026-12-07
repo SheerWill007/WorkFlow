@@ -49,6 +49,7 @@ export default function ComprehensiveAdminDashboard({ user }) {
 
   useEffect(() => {
     fetchAllData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [timeRange]);
 
   const fetchAllData = async () => {

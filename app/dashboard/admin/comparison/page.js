@@ -48,7 +48,7 @@ export default function ComparisonDashboard() {
     }
 
     fetchProjects();
-  }, [status, session]);
+  }, [status, session, router]);
 
   const fetchProjects = async () => {
     try {
@@ -75,6 +75,7 @@ export default function ComparisonDashboard() {
     if (selectedProjects.length > 0) {
       generateComparisonData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when these values change; the fetch helpers are recreated every render
   }, [selectedProjects, projects]);
 
   const generateComparisonData = () => {
