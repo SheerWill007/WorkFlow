@@ -7,7 +7,7 @@
  * Vercel → Project → Settings → Environment Variables, instead of a Prisma error.
  */
 import { spawnSync } from "node:child_process";
-import { applyEnvFallbacks } from "../lib/env-fallbacks.mjs";
+import { applyEnvFallbacks, urlOptions } from "../lib/env-fallbacks.mjs";
 
 const env = applyEnvFallbacks({ ...process.env, PRISMA_HIDE_UPDATE_MESSAGE: "1" });
 // Vercel's build image sets an npm option ("cache-dir") that current npm no longer
@@ -35,12 +35,19 @@ if (missing.length) {
 const off = Object.entries(RECOMMENDED).filter(([name]) => !env[name]);
 if (off.length) console.log(`Optional settings not set (those features stay off): ${off.map(([name]) => name).join(", ")}`);
 
-function run(command, args) {
+function run(command, args, onFail) {
   console.log(`\n> ${command} ${args.join(" ")}`);
   const result = spawnSync(command, args, { stdio: "inherit", env, shell: process.platform === "win32" });
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  if (result.status !== 0) {
+    onFail?.();
+    process.exit(result.status ?? 1);
+  }
 }
 
+// Shown only when migrations fail: the options part of each URL (never the password).
+const describeUrls = () =>
+  console.error(`\nDatabase URL options after clean-up: DATABASE_URL ${urlOptions(env.DATABASE_URL)}, DIRECT_URL ${urlOptions(env.DIRECT_URL)}`);
+
 run("npx", ["prisma", "generate", "--no-hints"]);
-run("npx", ["prisma", "migrate", "deploy"]);
+run("npx", ["prisma", "migrate", "deploy"], describeUrls);
 run("npx", ["next", "build", "--webpack"]);
