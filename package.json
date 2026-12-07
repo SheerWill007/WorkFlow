@@ -4,13 +4,13 @@
   "description": "OneFlow - Plan to Bill in One Place. Modular Project Management ERP system.",
   "private": true,
   "engines": {
-    "node": ">=20.9.0",
+    "node": ">=20.9.0 <25",
     "npm": ">=10.0.0"
   },
   "scripts": {
     "dev": "next dev --webpack",
     "build": "prisma generate && next build --webpack",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build --webpack",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",

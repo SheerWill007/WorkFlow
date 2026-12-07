@@ -49,6 +49,7 @@ service-account-key.json
 !tsconfig.json
 !jsconfig.json
 !components.json
+!vercel.json
 
 # vercel
 .vercel
