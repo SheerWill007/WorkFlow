@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyEnvFallbacks, tidyValue } from "@/lib/env-fallbacks.mjs";
+import { applyEnvFallbacks, tidyUrl, tidyValue, urlOptions } from "@/lib/env-fallbacks.mjs";
 
 describe("applyEnvFallbacks", () => {
   it("takes the migration URL from the Neon integration's names", () => {
@@ -42,5 +42,30 @@ describe("pasted values", () => {
   it("tidies the database and sign-in settings", () => {
     const env = applyEnvFallbacks({ DATABASE_URL: ' "pg://a" ', DIRECT_URL: '"pg://b"', NEXTAUTH_SECRET: ' "s3cret" ' });
     expect(env).toMatchObject({ DATABASE_URL: "pg://a", DIRECT_URL: "pg://b", NEXTAUTH_SECRET: "s3cret" });
+  });
+});
+
+describe("tidyUrl", () => {
+  const base = "postgresql://u:p@ep-x.neon.tech/oneflow";
+  it("drops debris after a quote, space or line break", () => {
+    expect(tidyUrl(`${base}?sslmode=require&connect_timeout=15"\r\nDIRECT_URL="x"`)).toBe(`${base}?sslmode=require&connect_timeout=15`);
+    expect(tidyUrl(`"${base}?sslmode=require" `)).toBe(`${base}?sslmode=require`);
+  });
+
+  it("repairs or removes broken numeric options", () => {
+    expect(tidyUrl(`${base}?sslmode=require&connect_timeout=`)).toBe(`${base}?sslmode=require`);
+    expect(tidyUrl(`${base}?connect_timeout=15abc&sslmode=require`)).toBe(`${base}?connect_timeout=15&sslmode=require`);
+    expect(tidyUrl(`${base}?connect_timeout=`)).toBe(base);
+  });
+
+  it("leaves good URLs untouched", () => {
+    const good = `${base}?sslmode=require&pgbouncer=true&connect_timeout=15`;
+    expect(tidyUrl(good)).toBe(good);
+    expect(tidyUrl(base)).toBe(base);
+  });
+
+  it("describes options without the password", () => {
+    expect(urlOptions(`${base}?sslmode=require`)).toBe('"sslmode=require"');
+    expect(urlOptions(base)).toBe("(none)");
   });
 });
