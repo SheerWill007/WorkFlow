@@ -22,7 +22,9 @@ dist
 # Misc
 .git
 .gitignore
-.env*.local
+# secrets: no env file goes into an image (only the documented example)
+.env*
+!.env.example
 .vscode
 .idea
 *.md
