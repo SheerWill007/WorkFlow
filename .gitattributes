@@ -1,2 +1,16 @@
+# Keep line endings LF everywhere (the repo already stores LF), so Windows
+# checkouts stop printing "LF will be replaced by CRLF" on every git command.
+* text=auto eol=lf
+
 # Prisma checksums migration files byte-for-byte: keep them LF on every OS.
 prisma/migrations/**/*.sql text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.zip binary
