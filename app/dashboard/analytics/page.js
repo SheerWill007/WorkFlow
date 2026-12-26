@@ -90,7 +90,7 @@ export default function AnalyticsPage() {
     <RoleGuard roles={["ADMIN", "PROJECT_MANAGER", "TEAM_MEMBER", "SALES", "FINANCE"]}>
       <div className="container mx-auto p-6 max-w-7xl space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">{pageContent.title}</h1>
+          <h1 className="of-display text-4xl">{pageContent.title}</h1>
           <p className="text-muted-foreground mt-1">
             {pageContent.description}
           </p>

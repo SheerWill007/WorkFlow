@@ -189,7 +189,7 @@ const ProjectManagerDashboard = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Project Manager Dashboard</h1>
+          <h1 className="of-display text-4xl">Project Manager Dashboard</h1>
           <p className="text-muted-foreground">
             Welcome back, {session?.user?.name}! Here&apos;s your project overview.
           </p>

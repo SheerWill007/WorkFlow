@@ -5,11 +5,11 @@ import { Sun, Moon } from "lucide-react";
 const STORAGE_KEY = "theme";
 
 /**
- * Square icon button that flips between dark (default) and light.
+ * Square icon button that flips between light (default) and dark.
  * The icon is picked by CSS from the `dark` class, so there is no state
  * to keep in sync and nothing flickers on first paint.
  */
-export default function ThemeToggle({ className = "" }) {
+export default function ThemeToggle({ className = "h-9 w-9 border" }) {
   const toggle = () => {
     const next = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", next);
@@ -23,7 +23,7 @@ export default function ThemeToggle({ className = "" }) {
       type="button"
       onClick={toggle}
       aria-label="Toggle light and dark theme"
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-border text-muted-foreground transition-colors hover:border-[var(--line-hi)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] ${className}`}
+      className={`inline-flex items-center justify-center border-border transition-colors duration-300 hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--brand)] ${className}`}
     >
       <Sun className="hidden h-4 w-4 dark:block" />
       <Moon className="h-4 w-4 dark:hidden" />

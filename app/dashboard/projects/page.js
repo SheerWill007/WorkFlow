@@ -376,7 +376,7 @@ export default function ProjectsPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">{getPageTitle()}</h1>
+          <h1 className="of-display text-4xl">{getPageTitle()}</h1>
           <p className="text-muted-foreground mt-1">
             {getPageDescription()}
           </p>

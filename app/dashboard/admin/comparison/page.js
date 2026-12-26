@@ -18,14 +18,13 @@ import {
   ArrowLeft, BarChart3, Loader2, Users, FolderKanban,
 } from "lucide-react";
 
+// Chart colours come from the theme (globals.css), checked for contrast and colour blindness.
 const COLORS = {
-  primary: '#10b981',
-  secondary: '#3b82f6',
-  success: '#22c55e',
-  warning: '#f59e0b',
-  danger: '#ef4444',
-  info: '#06b6d4',
-  purple: '#a855f7',
+  primary: 'var(--chart-1)',
+  secondary: 'var(--chart-2)',
+  success: 'var(--chart-5)',
+  danger: 'var(--chart-3)',
+  info: 'var(--chart-2)',
 };
 
 export default function ComparisonDashboard() {
@@ -177,7 +176,7 @@ export default function ComparisonDashboard() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
+            <h1 className="of-display text-4xl flex items-center gap-2">
               <BarChart3 className="h-8 w-8 text-primary" />
               Project Comparison Dashboard
             </h1>

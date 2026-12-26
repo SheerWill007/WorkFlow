@@ -152,7 +152,7 @@ export default function TimesheetsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">My Timesheets</h1>
+          <h1 className="of-display text-4xl">My Timesheets</h1>
           <p className="text-muted-foreground mt-1">
             Track and manage your work hours
           </p>

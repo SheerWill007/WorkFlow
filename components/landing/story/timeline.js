@@ -1,14 +1,16 @@
 /**
- * The truck story's timeline: everything that moves is a pure function of the
- * scroll progress p (0 at the top of the story, 1 at the end). No React, no three.js,
- * so it can be unit-tested and shared by the 3D scene and the HTML overlays.
+ * The truck story's timeline: everything that moves is a function of the scroll
+ * progress p (0 at the top of the story, 1 at the end). No React, no three.js, so it
+ * can be unit-tested and shared by the 3D scene and the HTML overlays. The scene adds
+ * weight on top (springs for the suspension and the camera), but never decides where
+ * the truck is.
  *
- *   0.00–0.08  hero: the yard at dusk, a container hanging under the crane
- *   0.08–0.22  01 Plan: the crane lowers the container onto the trailer
- *   0.22–0.38  02 Execute: the truck pulls away, speed climbs
- *   0.38–0.72  milestones: overhead view, gates New → In progress → Blocked → Done
- *   0.72–0.88  03 Bill: into the depot, invoice sent, revenue/cost/profit count up
- *   0.88–1.00  outro: pull back to an aerial view of the whole route
+ *   0.00–0.07  hero: the drawing of the yard, a container hanging over the trailer
+ *   0.07–0.22  01 Plan: the truck comes apart, goes back together, takes its load
+ *   0.22–0.38  02 Execute: it pulls away, leaving the route drawn behind it
+ *   0.38–0.72  milestones: from gate to gate, New → In progress → Blocked → Done
+ *   0.72–0.88  03 Bill: the sheet makes a quarter turn, into the depot, invoice sent
+ *   0.88–1.00  outro: the drawing tips up into a flat plan of the whole route
  */
 
 export const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -17,7 +19,7 @@ export const smoothstep = (a, b, x) => {
   const t = clamp01((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /**
  * Monotone cubic interpolation (Fritsch–Carlson) through [x, y] points:
@@ -66,17 +68,26 @@ export function monotoneCubic(points) {
   };
 }
 
-/** Where along the road (0 = yard, 1 = depot) the truck is, by scroll progress. */
+/**
+ * Where along the road (0 = yard, 1 = depot) the truck is, by scroll progress. It runs
+ * from gate to gate, easing off before each one and pulling away after it.
+ */
 export const truckAlongRoad = monotoneCubic([
   [0, 0],
   [0.22, 0],
-  [0.32, 0.13],
-  [0.46, 0.4],
-  [0.54, 0.52],
-  [0.6, 0.547], // braking for the Blocked barrier
-  [0.63, 0.552], // waiting while it lifts
-  [0.7, 0.66],
-  [0.8, 0.9],
+  [0.3, 0.1],
+  [0.38, 0.245],
+  [0.42, 0.285], // eases past New
+  [0.47, 0.36],
+  [0.5, 0.41], // In progress
+  [0.54, 0.5],
+  [0.575, 0.535], // braking for the Blocked barrier
+  [0.6, 0.545],
+  [0.63, 0.551], // waiting while it lifts
+  [0.68, 0.66],
+  [0.72, 0.735], // Done
+  [0.78, 0.86],
+  [0.84, 0.96],
   [0.88, 1],
   [1, 1],
 ]);
@@ -102,17 +113,30 @@ export const GATES = [
 /** How far the Blocked barrier has lifted, 0–1. */
 export const barrierLift = (p) => smoothstep(0.598, 0.628, p);
 
-/** Crane and container during loading. */
-export const CRANE = { hangY: 9.8, bedY: 2.95, topY: 11.2 };
+/**
+ * The exploded view: how far each part of the truck has drifted from its place, 0–1.
+ * All parts leave together, then return one after another in this order.
+ */
+export const PARTS = ["wheels", "chassis", "trailer", "cab"];
+export function partSpread(p, part) {
+  const i = PARTS.indexOf(part);
+  const out = easeInOut(clamp01((p - 0.065) / 0.04));
+  const back = easeInOut(clamp01((p - 0.125 - i * 0.007) / 0.03));
+  return out * (1 - back);
+}
+
+/** Crane and container during loading (heights in metres; container heights are its centre). */
+export const CRANE = { hangY: 6.5, bedY: 2.9, topY: 9.2, spreaderGap: 1.42 };
+export const LOADED_AT = 0.19;
 export function craneState(p) {
-  const lower = easeInOut(clamp01((p - 0.09) / 0.08)); // 0.09 → 0.17
-  const raise = easeInOut(clamp01((p - 0.185) / 0.04)); // 0.185 → 0.225
-  const containerOnTruck = p >= 0.172;
-  const spreaderY = containerOnTruck ? lerp(CRANE.bedY + 1.35, CRANE.topY, raise) : lerp(CRANE.hangY + 1.35, CRANE.bedY + 1.35, lower);
+  const lower = easeInOut(clamp01((p - 0.15) / (LOADED_AT - 0.15)));
+  const raise = easeInOut(clamp01((p - 0.196) / 0.03));
+  const containerOnTruck = p >= LOADED_AT;
+  const containerY = lerp(CRANE.hangY, CRANE.bedY, lower);
   return {
     containerOnTruck,
-    containerY: containerOnTruck ? CRANE.bedY : lerp(CRANE.hangY, CRANE.bedY, lower),
-    spreaderY,
+    containerY,
+    spreaderY: lerp(containerY + CRANE.spreaderGap, CRANE.topY, containerOnTruck ? raise : 0),
   };
 }
 
@@ -120,44 +144,33 @@ export function craneState(p) {
 export const invoiceSent = (p) => p >= 0.84;
 
 /**
- * Camera shots, as keyframes. The scene turns each shot name into a position and
- * look-at point (some follow the truck); between two keyframes it blends with
- * smoothstep.
+ * Camera shots, as keyframes. The camera is orthographic: it never flies, it moves
+ * over the sheet, zooms, and turns the sheet by a quarter. The scene turns each shot
+ * name into an angle, a point to look at and an area to fit (some follow the truck).
  */
 export const CAMERA_KEYS = [
-  [0, "establish"],
-  [0.06, "establish"],
-  [0.12, "loading"],
-  [0.215, "loading"],
-  [0.28, "side"],
-  [0.36, "side"],
-  [0.45, "top"],
-  [0.77, "top"],
-  [0.84, "arrive"],
-  [0.9, "arrive"],
-  [0.975, "aerial"],
-  [1, "aerial"],
+  [0, "yard"],
+  [0.06, "yard"],
+  [0.105, "parts"],
+  [0.2, "parts"],
+  [0.27, "ride"],
+  [0.37, "ride"],
+  [0.44, "gates"],
+  [0.7, "gates"],
+  [0.785, "dock"],
+  [0.89, "dock"],
+  [0.965, "map"],
+  [1, "map"],
 ];
 
 export function cameraBlend(p) {
   for (let i = 0; i < CAMERA_KEYS.length - 1; i++) {
     const [p0, a] = CAMERA_KEYS[i];
     const [p1, b] = CAMERA_KEYS[i + 1];
-    if (p <= p1) return { from: a, to: b, t: a === b ? 0 : smoothstep(p0, p1, p) };
+    if (p <= p1) return { from: a, to: b, t: a === b ? 0 : easeInOut(clamp01((p - p0) / (p1 - p0))) };
   }
   const last = CAMERA_KEYS[CAMERA_KEYS.length - 1][1];
   return { from: last, to: last, t: 0 };
-}
-
-/**
- * How far to push the subject away from the chapter text (0–1). Wide screens put the
- * text on the left for chapters 01–03 only; narrow screens put every card at the
- * bottom, the closing one included.
- */
-export function framingShift(p, narrow = false) {
-  const on = smoothstep(0.065, 0.1, p);
-  const off = narrow ? 0 : smoothstep(0.885, 0.93, p);
-  return on * (1 - off);
 }
 
 /** Text overlays: which one shows, by progress range (with 2% fades). */
@@ -176,8 +189,29 @@ export function overlayOpacity(p, id) {
   return smoothstep(o.from, o.from + 0.02, p) * (1 - smoothstep(o.to - 0.02, o.to, p));
 }
 
-/** Which chapter the rail highlights: 0 Plan, 1 Execute, 2 Bill. */
-export const chapterIndex = (p) => (p < 0.23 ? 0 : p < 0.725 ? 1 : 2);
+/**
+ * Which overlay's layout the drawing should make room for. Each overlay leaves a
+ * different part of the screen free; between two of them the scene glides across.
+ */
+export function overlayBlend(p) {
+  for (let i = 0; i < OVERLAYS.length - 1; i++) {
+    const a = OVERLAYS[i];
+    const b = OVERLAYS[i + 1];
+    const start = a.to - 0.02;
+    const end = b.from + 0.02;
+    if (p <= start) return { from: a.id, to: a.id, t: 0 };
+    if (p < end) return { from: a.id, to: b.id, t: smoothstep(start, end, p) };
+  }
+  const last = OVERLAYS[OVERLAYS.length - 1].id;
+  return { from: last, to: last, t: 0 };
+}
+
+/** The three chapters on the progress strip: 0 Plan, 1 Execute, 2 Bill. */
+export const CHAPTER_STARTS = [0.06, 0.23, 0.725, 0.9];
+export const chapterIndex = (p) => (p < CHAPTER_STARTS[1] ? 0 : p < CHAPTER_STARTS[2] ? 1 : 2);
+/** How far through chapter i the story is, 0–1. */
+export const chapterProgress = (p, i) =>
+  clamp01((p - CHAPTER_STARTS[i]) / (CHAPTER_STARTS[i + 1] - CHAPTER_STARTS[i]));
 
 /** The numbers on the heads-up display. Sample data for the story, not real figures. */
 export function counters(p) {

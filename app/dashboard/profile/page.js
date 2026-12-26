@@ -249,7 +249,7 @@ export default function ProfilePage() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Profile Settings</h1>
+            <h1 className="of-display text-4xl text-foreground">Profile Settings</h1>
             <p className="text-muted-foreground">Manage your account information</p>
           </div>
         </div>
@@ -470,7 +470,7 @@ export default function ProfilePage() {
                 {/* Submit Button */}
                 <Button
                   type="submit"
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white"
+                  className="w-full"
                   disabled={isLoading || isUploading}
                 >
                   {isLoading || isUploading ? (

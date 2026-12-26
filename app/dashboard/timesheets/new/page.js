@@ -133,7 +133,7 @@ export default function NewTimesheetPage() {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h1 className="text-3xl font-bold">Log Hours</h1>
+          <h1 className="of-display text-4xl">Log Hours</h1>
           <p className="text-muted-foreground">Record your work time</p>
         </div>
       </div>

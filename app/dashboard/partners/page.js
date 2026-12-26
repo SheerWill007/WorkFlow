@@ -60,7 +60,7 @@ export default function PartnersPage() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 pb-16 sm:px-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-medium tracking-tight">Customers & vendors</h1>
+          <h1 className="of-display text-4xl">Customers & vendors</h1>
           <p className="mt-1 text-muted-foreground">Everyone you sell to or buy from.</p>
         </div>
         {canCreate && (
@@ -100,7 +100,7 @@ export default function PartnersPage() {
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border bg-card">
           <table className="w-full min-w-[760px] text-sm">
-            <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="text-left font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
               <tr className="border-b border-border">
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Type</th>

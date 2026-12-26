@@ -20,8 +20,8 @@ export default function UserNav() {
 
   if (status === "loading") {
     return (
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />
+      <div className="flex items-center border-l border-border px-3">
+        <div className="h-8 w-8 animate-pulse bg-muted" />
       </div>
     );
   }
@@ -62,15 +62,15 @@ export default function UserNav() {
       <DropdownMenuTrigger asChild>
         <button
           aria-label="Account menu"
-          className="flex items-center gap-2.5 rounded-[10px] border border-transparent p-1 pr-1 transition-colors hover:border-border hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] md:pr-3"
+          className="flex shrink-0 items-center gap-2.5 border-l border-border px-3 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--brand)] md:pr-5"
         >
-          <Avatar className="h-8 w-8 border border-border">
+          <Avatar className="h-8 w-8">
             <AvatarImage src={user.image || undefined} alt="" />
-            <AvatarFallback className="bg-brand-soft text-brand text-xs font-semibold">
+            <AvatarFallback className="bg-brand font-mono text-xs font-medium text-brand-foreground">
               {initials}
             </AvatarFallback>
           </Avatar>
-          <div className="hidden min-w-0 flex-col items-start md:flex">
+          <div className="hidden min-w-0 flex-col items-start leading-tight md:flex">
             <span className="max-w-[140px] truncate text-[13px] font-medium text-foreground">
               {user.name || "User"}
             </span>

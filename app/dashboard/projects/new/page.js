@@ -230,7 +230,7 @@ export default function NewProjectPage() {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h1 className="text-3xl font-bold">Create New Project</h1>
+          <h1 className="of-display text-4xl">Create New Project</h1>
           <p className="text-muted-foreground">
             Set up a new project and assign team members
           </p>

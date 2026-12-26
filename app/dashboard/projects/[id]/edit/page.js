@@ -179,7 +179,7 @@ export default function EditProjectPage() {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h1 className="text-3xl font-bold">Edit Project</h1>
+          <h1 className="of-display text-4xl">Edit Project</h1>
           <p className="text-muted-foreground">Update project details</p>
         </div>
       </div>

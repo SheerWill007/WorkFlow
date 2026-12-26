@@ -15,7 +15,7 @@ export function useMediaQuery(query) {
   );
 }
 
-/** Whether the dark theme is on (the `dark` class on <html>). Dark is the default. */
+/** Whether the dark theme is on (the `dark` class on <html>). Light is the default. */
 export function useIsDark() {
   return useSyncExternalStore(
     (onChange) => {
@@ -24,7 +24,7 @@ export function useIsDark() {
       return () => observer.disconnect();
     },
     () => document.documentElement.classList.contains("dark"),
-    () => true
+    () => false
   );
 }
 

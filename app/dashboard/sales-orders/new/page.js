@@ -170,7 +170,7 @@ export default function NewSalesOrderPage() {
       {/* Header */}
       <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Request Sales Order</h1>
+          <h1 className="of-display text-4xl">Request Sales Order</h1>
           <p className="text-muted-foreground mt-1">
             Select a project to create a sales order request. The project manager will review and approve.
           </p>

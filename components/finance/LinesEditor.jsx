@@ -39,7 +39,7 @@ export default function LinesEditor({ lines, onChange, products = [], priceField
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[720px] text-sm">
-          <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/50 text-left font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Item</th>
               <th className="w-20 px-3 py-2 font-medium">Qty</th>

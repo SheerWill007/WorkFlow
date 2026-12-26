@@ -263,7 +263,7 @@ export default function TasksPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">{getPageTitle()}</h1>
+          <h1 className="of-display text-4xl">{getPageTitle()}</h1>
           <p className="text-muted-foreground mt-1">
             {getPageDescription()}
           </p>

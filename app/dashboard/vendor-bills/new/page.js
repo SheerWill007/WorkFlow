@@ -89,7 +89,7 @@ function NewVendorBillForm() {
       </Button>
 
       <div>
-        <h1 className="font-display text-3xl font-medium tracking-tight">New vendor bill</h1>
+        <h1 className="of-display text-4xl">New vendor bill</h1>
         <p className="mt-1 text-muted-foreground">Record a bill a supplier sent you. Confirmed bills count towards the project&apos;s cost.</p>
       </div>
 
