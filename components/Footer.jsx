@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FooterWordmark from "@/components/FooterWordmark";
 import { LogoMark } from "@/components/Logo";
 import Sheet from "@/components/Sheet";
 
@@ -54,27 +55,17 @@ export default function Footer() {
       </div>
 
       <Sheet className="border-b border-border">
-        <svg viewBox="0 0 1000 190" className="block w-full px-8 py-9 sm:px-10" aria-hidden="true">
-          <text
-            x="500"
-            y="172"
-            textAnchor="middle"
-            textLength="985"
-            lengthAdjust="spacingAndGlyphs"
-            className="font-display text-[226px] font-bold uppercase"
-            fill="var(--background)"
-            stroke="var(--foreground)"
-            strokeWidth="2.4"
-            paintOrder="stroke"
-          >
-            ONEFLOW
-          </text>
-        </svg>
+        <FooterWordmark />
       </Sheet>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-7">
         <p className="of-label">© {year} OneFlow</p>
-        <p className="of-label hidden sm:block">Plan → Execute → Bill</p>
+        <p className="of-label order-last w-full sm:order-none sm:w-auto">
+          Designed and developed by{" "}
+          <a href="https://willx.tech" target="_blank" rel="noopener" className="of-link text-foreground">
+            willx.tech
+          </a>
+        </p>
         <a href="#top" className="of-label of-link text-foreground">
           Back to top ↑
         </a>
