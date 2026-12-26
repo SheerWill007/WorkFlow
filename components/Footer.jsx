@@ -1,5 +1,6 @@
 import Link from "next/link";
-import Logo from "@/components/Logo";
+import { LogoMark } from "@/components/Logo";
+import Sheet from "@/components/Sheet";
 
 const COLUMNS = [
   {
@@ -26,36 +27,57 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-10 border-t border-border">
-      <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr]">
-          <div>
-            <Logo />
-            <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-muted-foreground">
-              Plan to bill in one place. Projects, tasks, hours and money, with profit per project in real time.
-            </p>
+    <footer>
+      <div className="grid border-b border-border md:grid-cols-[2fr_1fr_1fr] md:divide-x md:divide-border">
+        <div className="px-5 py-8 sm:px-7">
+          <LogoMark className="h-14 w-14" />
+          <p className="of-display mt-10 max-w-[14ch] text-3xl sm:text-4xl">Plan to bill in one place</p>
+          <p className="mt-4 max-w-sm text-[15px] leading-[1.45]">
+            Projects, tasks, hours and money, with profit per project in real time.
+          </p>
+        </div>
+
+        {COLUMNS.map((col) => (
+          <div key={col.title} className="border-t border-border px-5 py-8 sm:px-7 md:border-t-0">
+            <p className="of-label mb-6">{col.title}</p>
+            <ul className="space-y-2.5">
+              {col.links.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} className="of-link text-[15px]">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
+        ))}
+      </div>
 
-          {COLUMNS.map((col) => (
-            <div key={col.title}>
-              <p className="of-eyebrow mb-4">{col.title}</p>
-              <ul className="space-y-2.5">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <Link href={l.href} className="text-[14px] text-muted-foreground transition-colors hover:text-foreground">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+      <Sheet className="border-b border-border">
+        <svg viewBox="0 0 1000 190" className="block w-full px-8 py-9 sm:px-10" aria-hidden="true">
+          <text
+            x="500"
+            y="172"
+            textAnchor="middle"
+            textLength="985"
+            lengthAdjust="spacingAndGlyphs"
+            className="font-display text-[226px] font-bold uppercase"
+            fill="var(--background)"
+            stroke="var(--foreground)"
+            strokeWidth="2.4"
+            paintOrder="stroke"
+          >
+            ONEFLOW
+          </text>
+        </svg>
+      </Sheet>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-border pt-6 sm:flex-row sm:items-center">
-          <p className="font-mono text-[11px] text-muted-foreground">© {year} OneFlow</p>
-          <p className="font-mono text-[11px] text-muted-foreground">Plan → Execute → Bill</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-7">
+        <p className="of-label">© {year} OneFlow</p>
+        <p className="of-label hidden sm:block">Plan → Execute → Bill</p>
+        <a href="#top" className="of-label of-link text-foreground">
+          Back to top ↑
+        </a>
       </div>
     </footer>
   );

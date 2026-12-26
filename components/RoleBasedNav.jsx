@@ -102,28 +102,27 @@ export default function RoleBasedNav() {
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const moreActive = more.some((item) => item.href === active);
 
+  const cell = (current) =>
+    cn(
+      "relative inline-flex h-full shrink-0 items-center gap-2 border-r border-border px-4 font-mono text-[11px] uppercase tracking-[0.04em] transition-colors duration-200 lg:px-3.5",
+      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--brand)]",
+      current ? "bg-foreground text-background" : "hover:bg-accent"
+    );
+
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex h-full items-stretch justify-between">
       {/* Scrolls sideways on narrow screens instead of wrapping */}
       <nav
         aria-label="Dashboard"
-        className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex min-w-0 items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {main.map((item) => {
           const Icon = item.icon;
           const current = item.href === active;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={current ? "page" : undefined}
-              className={cn(
-                "relative inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition-colors",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]",
-                current ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-              )}
-            >
-              <Icon className={cn("h-4 w-4", current && "text-brand")} />
+            <Link key={item.href} href={item.href} aria-current={current ? "page" : undefined} className={cell(current)}>
+              {current && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-brand" />}
+              <Icon className="h-4 w-4 lg:hidden" />
               <span className="hidden lg:inline">{item.label}</span>
               <span className="sr-only lg:hidden">{item.label}</span>
             </Link>
@@ -132,13 +131,7 @@ export default function RoleBasedNav() {
 
         {more.length > 0 && (
           <DropdownMenu>
-            <DropdownMenuTrigger
-              className={cn(
-                "inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-3 text-[13px] font-medium transition-colors",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]",
-                moreActive ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-              )}
-            >
+            <DropdownMenuTrigger className={cell(moreActive)}>
               More <ChevronDown className="h-3.5 w-3.5" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
@@ -159,8 +152,8 @@ export default function RoleBasedNav() {
       </nav>
 
       {/* User role tag */}
-      <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground xl:inline-flex">
-        <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+      <span className="of-label hidden shrink-0 items-center gap-2 px-4 xl:inline-flex">
+        <span className="of-square" />
         {ROLE_LABELS[userRole]}
       </span>
     </div>

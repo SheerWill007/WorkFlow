@@ -159,7 +159,7 @@ export default function PurchaseOrdersPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Purchase Orders</h1>
+          <h1 className="of-display text-4xl">Purchase Orders</h1>
           <p className="text-muted-foreground mt-1">
             Manage vendor purchase orders and procurement
           </p>

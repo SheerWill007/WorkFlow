@@ -266,7 +266,7 @@ export default function SalesOrderDetailPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 bg-card border border-border/40 rounded-xl shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{so.number}</h1>
+            <h1 className="of-display text-3xl md:text-4xl">{so.number}</h1>
             <Badge variant="outline" className={cn("text-xs py-1 px-2.5 font-semibold", statusConfig.bgColor, statusConfig.textColor)}>
               <StatusIcon className="h-3.5 w-3.5 mr-1" />
               {statusConfig.label}
@@ -537,7 +537,6 @@ export default function SalesOrderDetailPage() {
                     <Button
                       onClick={handleApprove}
                       disabled={actionLoading}
-                      className="bg-green-600 hover:bg-green-700 text-white font-bold"
                     >
                       {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : (
                         isManager ? "Approve (Manager)" : "Confirm (Admin)"

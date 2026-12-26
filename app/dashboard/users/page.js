@@ -191,7 +191,7 @@ export default function UsersPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
+          <h1 className="of-display text-4xl flex items-center gap-2">
             <Users className="h-8 w-8 text-primary" />
             User Management
           </h1>

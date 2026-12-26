@@ -193,7 +193,7 @@ export default function NewExpensePage() {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h1 className="text-3xl font-bold">Submit Expense</h1>
+          <h1 className="of-display text-4xl">Submit Expense</h1>
           <p className="text-muted-foreground">Request reimbursement for your expenses</p>
         </div>
       </div>

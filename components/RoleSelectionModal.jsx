@@ -154,7 +154,7 @@ export default function RoleSelectionModal({ isOpen, onClose, userEmail, userNam
           <Button
             onClick={handleSubmit}
             disabled={isLoading}
-            className="w-full bg-emerald-500 hover:bg-emerald-600 text-white"
+            className="w-full"
             size="lg"
           >
             {isLoading ? (

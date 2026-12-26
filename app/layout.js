@@ -1,33 +1,18 @@
-import { Inter, Space_Grotesk, Fraunces, JetBrains_Mono } from "next/font/google";
+import { Inter_Tight, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import BackgroundWrapper from "@/components/BackgroundWrapper";
 import AuthProvider from "@/components/AuthProvider";
 import AppToaster from "@/components/AppToaster";
 
-const inter = Inter({
-  variable: "--font-inter",
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -35,15 +20,15 @@ export const metadata = {
   title: "OneFlow - Plan to Bill in One Place",
   description: "Modular Project Management ERP. Manage projects from planning to execution to billing—track tasks, hours, and financials with real-time profitability insights.",
   icons: {
-    icon: '/one-flow-inverted.svg',
+    icon: '/oneflow-mark.svg',
   },
 };
 
 export default function RootLayout({ children }) {
   // The pre-hydration script sets the theme class before paint.
-  // Dark is the default unless the visitor picked light before.
+  // Light is the default unless the visitor picked dark before.
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -51,7 +36,7 @@ export default function RootLayout({ children }) {
               (function(){
                 try {
                   var s = localStorage.getItem('theme');
-                  document.documentElement.classList.toggle('dark', s !== 'light');
+                  document.documentElement.classList.toggle('dark', s === 'dark');
                 } catch(e) {}
               })();
             `
@@ -59,7 +44,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} ${fraunces.variable} ${jetbrainsMono.variable} antialiased`}
+        className={`${interTight.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
           <BackgroundWrapper>

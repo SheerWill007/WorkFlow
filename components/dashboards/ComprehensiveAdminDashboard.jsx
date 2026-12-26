@@ -22,21 +22,16 @@ import {
   ComposedChart,
 } from "recharts";
 
+// Chart colours come from the theme (globals.css), checked for contrast and colour blindness.
 const COLORS = {
-  primary: '#10b981',
-  secondary: '#3b82f6',
-  success: '#22c55e',
-  warning: '#f59e0b',
-  danger: '#ef4444',
-  info: '#06b6d4',
-  purple: '#a855f7',
-  pink: '#ec4899',
+  primary: 'var(--chart-1)',
+  secondary: 'var(--chart-2)',
+  success: 'var(--chart-5)',
+  danger: 'var(--chart-3)',
+  info: 'var(--chart-2)',
 };
 
-const CHART_COLORS = [
-  COLORS.primary, COLORS.secondary, COLORS.warning, 
-  COLORS.danger, COLORS.info, COLORS.purple, COLORS.pink
-];
+const CHART_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
 
 export default function ComprehensiveAdminDashboard({ user }) {
   const router = useRouter();
@@ -160,9 +155,9 @@ export default function ComprehensiveAdminDashboard({ user }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
+          <h1 className="of-display text-4xl flex items-center gap-2">
             <Database className="h-8 w-8 text-primary" />
             Comprehensive Admin Panel
           </h1>
@@ -170,11 +165,12 @@ export default function ComprehensiveAdminDashboard({ user }) {
             Complete system overview with detailed analytics and database control
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <select
+            aria-label="Time range"
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
-            className="px-3 py-2 border border-border rounded-lg bg-background text-sm"
+            className="border border-input bg-background px-3 text-sm focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
           >
             <option value="7">Last 7 days</option>
             <option value="30">Last 30 days</option>
@@ -194,7 +190,7 @@ export default function ComprehensiveAdminDashboard({ user }) {
 
       {/* Key Metrics Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-l-4 border-l-primary">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
             <DollarSign className="h-4 w-4 text-primary" />
@@ -208,7 +204,7 @@ export default function ComprehensiveAdminDashboard({ user }) {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-blue-500">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Net Profit</CardTitle>
             <TrendingUp className="h-4 w-4 text-blue-500" />
@@ -223,7 +219,7 @@ export default function ComprehensiveAdminDashboard({ user }) {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-purple-500">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
             <FolderKanban className="h-4 w-4 text-purple-500" />
@@ -236,7 +232,7 @@ export default function ComprehensiveAdminDashboard({ user }) {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-orange-500">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Team Members</CardTitle>
             <Users className="h-4 w-4 text-orange-500" />
@@ -279,7 +275,7 @@ export default function ComprehensiveAdminDashboard({ user }) {
                       labelLine={false}
                       label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                       outerRadius={80}
-                      fill="#8884d8"
+                      fill="var(--chart-1)"
                       dataKey="value"
                     >
                       {projectStatusData.map((entry, index) => (

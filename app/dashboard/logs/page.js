@@ -77,7 +77,7 @@ export default function AuditLogPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 pb-16 sm:px-6">
       <div>
-        <h1 className="font-display text-3xl font-medium tracking-tight">Audit log</h1>
+        <h1 className="of-display text-4xl">Audit log</h1>
         <p className="mt-1 text-muted-foreground">Every change people make in OneFlow, newest first.</p>
       </div>
 

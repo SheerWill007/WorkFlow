@@ -4,8 +4,8 @@ import * as React from "react"
 import { Pie, PieChart, Cell, Legend, ResponsiveContainer } from "recharts"
 
 const COLORS = {
-  billable: '#10b981',    // Emerald green
-  nonBillable: '#f59e0b'  // Amber orange
+  billable: 'var(--chart-1)',
+  nonBillable: 'var(--chart-2)',
 };
 
 const BillableHoursChart = ({ billable, nonBillable }) => {
@@ -18,7 +18,7 @@ const BillableHoursChart = ({ billable, nonBillable }) => {
     { name: "Billable Hours", value: billableValue, color: COLORS.billable },
     { name: "Non-Billable Hours", value: nonBillableValue, color: COLORS.nonBillable },
   ].filter(item => item.value > 0) : [
-    { name: "No Data", value: 1, color: '#e5e7eb' }
+    { name: "No Data", value: 1, color: 'var(--muted)' }
   ];
 
   // Custom label to show percentage
@@ -99,7 +99,7 @@ const BillableHoursChart = ({ billable, nonBillable }) => {
                   label={renderCustomLabel}
                   outerRadius={100}
                   innerRadius={50}
-                  fill="#8884d8"
+                  fill="var(--chart-1)"
                   dataKey="value"
                   animationBegin={0}
                   animationDuration={800}

@@ -88,7 +88,7 @@ export default function AdminDashboard({ user }) {
       {/* Welcome Section */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+          <h1 className="of-display text-4xl">Admin Dashboard</h1>
           <p className="text-muted-foreground mt-1">
             Complete overview of your organization
           </p>

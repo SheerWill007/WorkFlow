@@ -65,7 +65,7 @@ export default function DocumentList({ kind, docs, title, description, newHref, 
     <div className="mx-auto max-w-7xl space-y-6 px-4 pb-16 sm:px-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-medium tracking-tight">{title}</h1>
+          <h1 className="of-display text-4xl">{title}</h1>
           <p className="mt-1 text-muted-foreground">{description}</p>
         </div>
         {canCreate && (
@@ -84,19 +84,19 @@ export default function DocumentList({ kind, docs, title, description, newHref, 
         <Stat label="Drafts" value={summary.drafts} hint="not sent yet" />
       </div>
 
-      <div role="tablist" aria-label="Filter" className="flex gap-1 overflow-x-auto rounded-xl border border-border p-1 [scrollbar-width:none]">
+      <div role="tablist" aria-label="Filter" className="flex w-fit max-w-full divide-x divide-border overflow-x-auto border border-border [scrollbar-width:none]">
         {FILTERS.map((f) => (
           <button
             key={f.key}
             role="tab"
             aria-selected={filter === f.key}
             onClick={() => setFilter(f.key)}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-              filter === f.key ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"
+            className={`shrink-0 px-4 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.04em] transition-colors ${
+              filter === f.key ? "bg-foreground text-background" : "hover:bg-accent"
             }`}
           >
             {f.label}
-            <span className="ml-1.5 text-xs text-muted-foreground">{docs.filter((d) => matches(d, f.key)).length}</span>
+            <span className="ml-1.5 opacity-60">{docs.filter((d) => matches(d, f.key)).length}</span>
           </button>
         ))}
       </div>
@@ -116,7 +116,7 @@ export default function DocumentList({ kind, docs, title, description, newHref, 
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border bg-card">
           <table className="w-full min-w-[820px] text-sm">
-            <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="text-left font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
               <tr className="border-b border-border">
                 <th className="px-4 py-3 font-medium">Number</th>
                 <th className="px-4 py-3 font-medium">{isInvoice ? "Customer" : "Vendor"}</th>
@@ -163,9 +163,9 @@ export default function DocumentList({ kind, docs, title, description, newHref, 
 function Stat({ label, value, hint, tone }) {
   return (
     <div className="of-panel p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={`mt-1 font-display text-2xl font-medium tracking-tight ${tone === "bad" ? "text-red-600 dark:text-red-400" : ""}`}>{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+      <p className="of-label">{label}</p>
+      <p className={`mt-5 text-[19px] font-bold leading-none tracking-[-0.035em] tabular-nums sm:text-2xl xl:text-3xl ${tone === "bad" ? "text-red-600 dark:text-red-400" : ""}`}>{value}</p>
+      {hint && <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

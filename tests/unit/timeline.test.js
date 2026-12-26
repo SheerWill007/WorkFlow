@@ -1,15 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
   CAMERA_KEYS,
+  CRANE,
   GATES,
+  LOADED_AT,
   OVERLAYS,
+  PARTS,
   barrierLift,
   cameraBlend,
   chapterIndex,
+  chapterProgress,
   counters,
   craneState,
-  framingShift,
+  overlayBlend,
   overlayOpacity,
+  partSpread,
   speedKmh,
   stillFrame,
   truckAlongRoad,
@@ -35,6 +40,26 @@ describe("truck movement", () => {
     for (const p of samples.filter((p) => p <= 0.22)) expect(truckAlongRoad(p)).toBe(0);
     expect(craneState(0.21).containerOnTruck).toBe(true);
     expect(craneState(0.05).containerOnTruck).toBe(false);
+  });
+
+  it("is whole at the start, comes apart, and is back together before the load lands", () => {
+    for (const part of PARTS) {
+      expect(partSpread(0, part)).toBe(0);
+      expect(partSpread(0.115, part)).toBe(1);
+      for (const p of samples.filter((p) => p >= LOADED_AT)) expect(partSpread(p, part), `${part} p=${p}`).toBe(0);
+    }
+  });
+
+  it("lowers the container onto the trailer without a jump", () => {
+    expect(craneState(0).containerY).toBe(CRANE.hangY);
+    expect(craneState(LOADED_AT).containerY).toBeCloseTo(CRANE.bedY, 5);
+    let last = craneState(0);
+    for (const p of samples) {
+      const now = craneState(p);
+      expect(Math.abs(now.containerY - last.containerY), `p=${p}`).toBeLessThan(0.2);
+      expect(Math.abs(now.spreaderY - last.spreaderY), `p=${p}`).toBeLessThan(0.3);
+      last = now;
+    }
   });
 
   it("reads 0 km/h parked and at the end, and stays at a believable speed", () => {
@@ -76,6 +101,15 @@ describe("chapters and text", () => {
     expect(last).toBe(2);
   });
 
+  it("fills the chapter strip in order", () => {
+    for (const p of samples) {
+      const [plan, execute, bill] = [0, 1, 2].map((i) => chapterProgress(p, i));
+      if (execute > 0) expect(plan).toBe(1);
+      if (bill > 0) expect(execute).toBe(1);
+    }
+    expect(chapterProgress(1, 2)).toBe(1);
+  });
+
   it("shows a fully visible chapter on every reduced-motion still frame", () => {
     for (const p of samples) {
       const frame = stillFrame(p);
@@ -102,10 +136,16 @@ describe("camera", () => {
     }
   });
 
-  it("moves the subject aside only while chapter text is up", () => {
-    expect(framingShift(0)).toBe(0);
-    expect(framingShift(0.5)).toBe(1);
-    expect(framingShift(1)).toBe(0);
-    expect(framingShift(1, true)).toBe(1); // narrow screens keep the card at the bottom
+  it("makes room for whichever text is showing", () => {
+    expect(overlayBlend(0)).toMatchObject({ from: "hero", to: "hero" });
+    expect(overlayBlend(0.5)).toMatchObject({ from: "milestones", to: "milestones" });
+    expect(overlayBlend(1)).toMatchObject({ from: "outro", to: "outro" });
+    for (const p of samples) {
+      const { from, to, t } = overlayBlend(p);
+      expect(t).toBeGreaterThanOrEqual(0);
+      expect(t).toBeLessThanOrEqual(1);
+      const shown = OVERLAYS.find(({ id }) => overlayOpacity(p, id) === 1);
+      if (shown) expect(from === shown.id || to === shown.id, `p=${p}`).toBe(true);
+    }
   });
 });

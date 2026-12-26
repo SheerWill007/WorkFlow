@@ -6,17 +6,13 @@ import { useRouter } from "next/navigation";
 import { signIn, getProviders } from "next-auth/react";
 import { signupSchema, loginSchema } from "@/lib/validations";
 import SiteHeader from "@/components/SiteHeader";
-import { LogoMark } from "@/components/Logo";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import Sheet from "@/components/Sheet";
+import { RecordStack } from "@/components/landing/iso";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { 
-  Mail, Lock, Eye, EyeOff, Sparkles, TrendingUp, 
-  Shield, Chrome, AlertCircle, Loader2, UserCircle
-} from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, Chrome, AlertCircle, Loader2, UserCircle } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -189,60 +185,34 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="relative min-h-screen w-full">
+    <div className="of-page">
       <SiteHeader />
 
-      <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden px-4 pb-16 pt-28">
-        <div aria-hidden="true" className="of-glow pointer-events-none absolute inset-x-0 bottom-0 h-[60%]" />
+      <main className="grid min-h-screen pt-16 lg:grid-cols-[1.35fr_1fr] lg:divide-x lg:divide-border">
+        {/* Left side: what you're signing in to */}
+        <Sheet className="hidden flex-col justify-between px-9 pb-10 pt-8 lg:flex">
+          <p className="of-label">Sheet 00 / Sign in</p>
+          <RecordStack className="mx-auto min-h-0 w-full max-w-[460px] flex-1" />
+          <div>
+            <p className="of-display text-[clamp(2.5rem,4.6vw,4.5rem)]">
+              Welcome to <span className="text-[var(--brand)]">OneFlow.</span>
+            </p>
+            <p className="mt-4 max-w-[46ch] text-base leading-[1.45]">
+              Plan projects, run the task board, log hours and bill customers from one workspace. An admin approves every new
+              account.
+            </p>
+          </div>
+        </Sheet>
 
-      <div className="relative z-10 grid w-full max-w-6xl items-center gap-12 md:grid-cols-2">
-        {/* Left Side - Branding */}
-        <div className="hidden md:block">
-          <p className="of-eyebrow mb-5">Project management · Billing</p>
-          <h1 className="of-title text-6xl">
-            Welcome to
-            <br />
-            <span className="of-accent">OneFlow.</span>
-          </h1>
-          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-            Plan projects, run the task board, log hours and bill customers from one workspace.
-          </p>
-
-          <ul className="mt-10 space-y-px overflow-hidden rounded-2xl border border-border bg-border">
-            {[
-              { icon: TrendingUp, title: "Project analytics", desc: "Revenue, cost and profit per project" },
-              { icon: Shield, title: "Approved access", desc: "An admin approves every new account" },
-              { icon: Sparkles, title: "Task board", desc: "Drag tasks from New to Done" },
-            ].map((feature) => (
-              <li key={feature.title} className="flex items-start gap-4 bg-background p-4">
-                <feature.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                <div>
-                  <p className="text-[14px] font-medium text-foreground">{feature.title}</p>
-                  <p className="text-[13px] text-muted-foreground">{feature.desc}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Right Side - Form */}
-        <Card className="rounded-2xl border-border bg-card/90 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)] backdrop-blur-xl">
-          <CardHeader className="space-y-1 text-center pb-6">
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <LogoMark className="h-10 w-10" />
-            </div>
-            <CardTitle className="font-display text-2xl font-medium tracking-tight">
-              {isLogin ? "Welcome back" : "Create account"}
-            </CardTitle>
-            <CardDescription >
-              {isLogin 
-                ? "Enter your credentials to access your account" 
-                : "Sign up to start managing your projects"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        {/* Right side: form */}
+        <div className="flex flex-col justify-center px-5 py-12 sm:px-10">
+          <div className="mx-auto w-full max-w-md">
+            <h1 className="of-display text-4xl sm:text-5xl">{isLogin ? "Welcome back" : "Create account"}</h1>
+            <p className="mb-8 mt-3 text-[15px] text-muted-foreground">
+              {isLogin ? "Enter your credentials to access your account" : "Sign up to start managing your projects"}
+            </p>
             {error && (
-              <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+              <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
                   <div className="text-sm text-red-600 dark:text-red-400 whitespace-pre-line">
@@ -284,7 +254,7 @@ export default function LoginPage() {
                         value={formData.role}
                         onChange={handleChange}
                         required={!isLogin}
-                        className={`flex h-10 w-full rounded-md border border-input bg-background pl-10 pr-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${fieldErrors.role ? 'border-red-500' : ''}`}
+                        className={`flex h-10 w-full border border-input bg-background pl-10 pr-3 py-2 text-sm focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground disabled:cursor-not-allowed disabled:opacity-50 ${fieldErrors.role ? 'border-red-500' : ''}`}
                       >
                         <option value="TEAM_MEMBER">Team Member</option>
                         <option value="PROJECT_MANAGER">Project Manager</option>
@@ -341,6 +311,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide typed characters" : "Show typed characters"}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -389,7 +360,7 @@ export default function LoginPage() {
               {/* Submit Button */}
               <Button 
                 type="submit" 
-                className="w-full rounded-[10px] font-semibold"
+                className="w-full"
                 size="lg"
                 disabled={isLoading}
               >
@@ -408,7 +379,7 @@ export default function LoginPage() {
                 <>
                   <div className="relative my-6">
                     <Separator />
-                    <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">
+                    <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2 text-xs text-muted-foreground">
                       Or continue with
                     </span>
                   </div>
@@ -417,7 +388,7 @@ export default function LoginPage() {
                     <Button
                       type="button"
                       variant="outline"
-                      className="w-full rounded-[10px]"
+                      className="w-full"
                       onClick={handleGoogleSignIn}
                       disabled={isLoading}
                     >
@@ -456,10 +427,9 @@ export default function LoginPage() {
                 </button>
               </p>
             </form>
-          </CardContent>
-        </Card>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

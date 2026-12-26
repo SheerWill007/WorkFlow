@@ -4,19 +4,18 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * OneFlow theme
- * Near-black canvas, hairline borders, a warm orange signal colour and
- * an orange-to-rose gradient for display accents. Light mode mirrors it
- * on warm off-white paper.
+ * OneFlow theme: a technical drawing sheet.
+ * Warm paper, ink linework, square corners, hairline cells, ruler ticks and a
+ * single signal orange. Dark mode is the same sheet as a negative: ink paper,
+ * light lines.
  */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
-  --font-serif: var(--font-fraunces), Georgia, serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-inter-tight), Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), Arial, ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -47,140 +46,280 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
   --color-brand-foreground: var(--brand-foreground);
   --color-surface-2: var(--surface-2);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-ghost: var(--ghost);
 }
 
 /*
- * The old brand colour was emerald. Remap Tailwind's emerald scale onto the
- * new orange signal so every existing emerald accent across the dashboards
- * follows the new theme. Green (success) is left untouched.
+ * Square corners and no drop shadows, everywhere: every `rounded-*` and
+ * `shadow-*` utility in the app reads these. (`rounded-full` has no token; see
+ * "Square dots" below.)
  */
 @theme {
-  --color-emerald-50: #fff4ed;
-  --color-emerald-100: #ffe6d5;
-  --color-emerald-200: #ffc9aa;
-  --color-emerald-300: #ffa274;
-  --color-emerald-400: #ff7d45;
-  --color-emerald-500: #ff6a2b;
-  --color-emerald-600: #e2500e;
-  --color-emerald-700: #b83e08;
-  --color-emerald-800: #93330e;
-  --color-emerald-900: #772c0f;
-  --color-emerald-950: #401305;
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+
+  --ease-sheet: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+/*
+ * Status and category colours, re-mixed as printing inks so they sit on paper.
+ * The app's screens use Tailwind's own names (red = bad, green = good, …), so
+ * remapping the scales restyles all of them. Emerald is the old brand colour and
+ * maps to the signal orange. The 600 steps pass WCAG AA as text on paper, the 400
+ * steps on the dark sheet.
+ */
+@theme {
+  --color-emerald-50: #fff1ec;
+  --color-emerald-100: #ffe0d6;
+  --color-emerald-200: #ffc3b1;
+  --color-emerald-300: #ff9f83;
+  --color-emerald-400: #ff7a52;
+  --color-emerald-500: #d93a0c;
+  --color-emerald-600: #bd340c;
+  --color-emerald-700: #9c2c0c;
+  --color-emerald-800: #7a240c;
+  --color-emerald-900: #5e1e0d;
+  --color-emerald-950: #3a1209;
+
+  --color-red-50: #f8eaea;
+  --color-red-100: #f1d8d9;
+  --color-red-200: #e2b3b7;
+  --color-red-300: #d58c93;
+  --color-red-400: #e8818b;
+  --color-red-500: #c02637;
+  --color-red-600: #a81d2e;
+  --color-red-700: #8a1726;
+  --color-red-800: #6b1420;
+  --color-red-900: #4c121a;
+  --color-red-950: #2e0d12;
+
+  --color-green-50: #ebf1e9;
+  --color-green-100: #dae6d8;
+  --color-green-200: #b7cfb7;
+  --color-green-300: #97ba9b;
+  --color-green-400: #83c293;
+  --color-green-500: #3b7d4f;
+  --color-green-600: #2f6a40;
+  --color-green-700: #255434;
+  --color-green-800: #1d4129;
+  --color-green-900: #17301f;
+  --color-green-950: #0f1f15;
+
+  --color-blue-50: #e9eef2;
+  --color-blue-100: #d6e0e8;
+  --color-blue-200: #b0c4d4;
+  --color-blue-300: #8cabc2;
+  --color-blue-400: #8db7d9;
+  --color-blue-500: #3a6c95;
+  --color-blue-600: #2c5a80;
+  --color-blue-700: #234865;
+  --color-blue-800: #1c394f;
+  --color-blue-900: #172b3b;
+  --color-blue-950: #101d28;
+
+  --color-sky-400: #8db7d9;
+  --color-sky-500: #3a6c95;
+  --color-sky-600: #2c5a80;
+  --color-cyan-400: #83bcc4;
+  --color-cyan-500: #35747d;
+  --color-cyan-600: #285f67;
+  --color-teal-400: #83bcb0;
+  --color-teal-500: #347467;
+  --color-teal-600: #285f54;
+
+  --color-yellow-50: #f6f0dc;
+  --color-yellow-100: #efe4c2;
+  --color-yellow-200: #dfcb90;
+  --color-yellow-300: #d3b765;
+  --color-yellow-400: #dcb24a;
+  --color-yellow-500: #a87f10;
+  --color-yellow-600: #80600a;
+  --color-yellow-700: #684e09;
+  --color-yellow-800: #503c0a;
+  --color-yellow-900: #3b2d0a;
+  --color-yellow-950: #241c08;
+  --color-amber-400: #dcb24a;
+  --color-amber-500: #a87f10;
+  --color-amber-600: #80600a;
+
+  --color-orange-50: #f7ece4;
+  --color-orange-100: #efdccd;
+  --color-orange-200: #e0bfa5;
+  --color-orange-400: #dd9b70;
+  --color-orange-500: #ad5626;
+  --color-orange-600: #94461c;
+  --color-orange-700: #773a19;
+  --color-orange-800: #5b2e16;
+  --color-orange-900: #432313;
+
+  --color-purple-50: #eeebf2;
+  --color-purple-100: #e0dae8;
+  --color-purple-200: #c5bad4;
+  --color-purple-400: #b5a2d6;
+  --color-purple-500: #6f5a96;
+  --color-purple-600: #5d4a80;
+  --color-purple-700: #4b3c67;
+  --color-purple-800: #3a2f50;
+  --color-purple-900: #2b243b;
+
+  --color-slate-400: #a9a79f;
+  --color-slate-500: #7d7b74;
+  --color-slate-600: #5f5e58;
+  --color-gray-50: #f1efe9;
+  --color-gray-100: #e8e5dd;
+  --color-gray-200: #cdcac1;
+  --color-gray-400: #a9a79f;
+  --color-gray-500: #7d7b74;
+  --color-gray-600: #5f5e58;
+  --color-gray-700: #494843;
+  --color-gray-800: #353431;
+  --color-gray-900: #262624;
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0px;
 
-  --background: #f5f6f3;
-  --foreground: #121417;
-  --card: #ffffff;
-  --card-foreground: #121417;
-  --popover: #ffffff;
-  --popover-foreground: #121417;
-  --primary: #121417;
-  --primary-foreground: #ffffff;
-  --secondary: #eef0ec;
-  --secondary-foreground: #121417;
-  --muted: #eef0ec;
-  --muted-foreground: rgba(18, 20, 23, 0.62);
-  --accent: #eceee9;
-  --accent-foreground: #121417;
-  --destructive: #e11d48;
-  --border: rgba(18, 20, 23, 0.09);
-  --input: rgba(18, 20, 23, 0.16);
-  --ring: #e2500e;
+  --background: #f1efe9;
+  --foreground: #262624;
+  --card: #f6f4ee;
+  --card-foreground: #262624;
+  --popover: #f6f4ee;
+  --popover-foreground: #262624;
+  --primary: #262624;
+  --primary-foreground: #f1efe9;
+  --secondary: #e8e5dd;
+  --secondary-foreground: #262624;
+  --muted: #e8e5dd;
+  --muted-foreground: #66655f;
+  --accent: #e8e5dd;
+  --accent-foreground: #262624;
+  --destructive: #a81d2e;
+  --border: #cdcac1;
+  --input: #b8b6b0;
+  --ring: #ff4a1c;
 
-  --brand: #e2500e;
-  --brand-hover: #c94408;
-  --brand-soft: rgba(226, 80, 14, 0.09);
-  --brand-foreground: #ffffff;
-  --surface-2: #f0f2ee;
-  --line-hi: rgba(18, 20, 23, 0.16);
-  --text-2: rgba(18, 20, 23, 0.68);
-  --text-3: rgba(18, 20, 23, 0.5);
-  --grad-a: #f08a4b;
-  --grad-b: #e2500e;
-  --grad-c: #d6264f;
-  --title-top: #0b0c0e;
-  --title-end: rgba(18, 20, 23, 0.72);
-  --grid-line: rgba(18, 20, 23, 0.05);
-  --glow: rgba(226, 80, 14, 0.14);
-  --aura: rgba(13, 148, 136, 0.06);
+  --brand: #ff4a1c; /* fills, marks and big type */
+  --brand-ink: #bd340c; /* the same signal, dark enough for small text */
+  --brand-hover: #e63d10;
+  --brand-soft: rgba(255, 74, 28, 0.1);
+  --brand-foreground: #1a1a18;
+  --surface-2: #e8e5dd;
+  --line-hi: #262624;
+  --text-2: #3a3a37;
+  --text-3: #66655f;
+  --ghost: #8a8984; /* second half of display headings (3:1, fine for large type) */
 
-  --chart-1: #e2500e;
-  --chart-2: #0d9488;
-  --chart-3: #7c3aed;
-  --chart-4: #d97706;
-  --chart-5: #e11d48;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #121417;
-  --sidebar-primary: #e2500e;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef0ec;
-  --sidebar-accent-foreground: #121417;
-  --sidebar-border: rgba(18, 20, 23, 0.09);
-  --sidebar-ring: #e2500e;
+  /* faces of the isometric drawings */
+  --iso-top: #f8f6f1;
+  --iso-left: #e2dfd6;
+  --iso-right: #efece5;
+
+  --chart-1: #f2430f;
+  --chart-2: #1d6fa5;
+  --chart-3: #b07d00;
+  --chart-4: #7a4fb5;
+  --chart-5: #1f8f6a;
+  --sidebar: #f6f4ee;
+  --sidebar-foreground: #262624;
+  --sidebar-primary: #ff4a1c;
+  --sidebar-primary-foreground: #1a1a18;
+  --sidebar-accent: #e8e5dd;
+  --sidebar-accent-foreground: #262624;
+  --sidebar-border: #cdcac1;
+  --sidebar-ring: #ff4a1c;
 
   color-scheme: light;
 }
 
 .dark {
-  --background: #07080a;
-  --foreground: #eef1f3;
-  --card: #0c0f13;
-  --card-foreground: #eef1f3;
-  --popover: #0c0f13;
-  --popover-foreground: #eef1f3;
-  --primary: #eef1f3;
-  --primary-foreground: #0a0b0d;
-  --secondary: #13171d;
-  --secondary-foreground: #eef1f3;
-  --muted: #13171d;
-  --muted-foreground: rgba(238, 241, 243, 0.62);
-  --accent: #13171d;
-  --accent-foreground: #eef1f3;
-  --destructive: #fb7185;
-  --border: rgba(238, 241, 243, 0.08);
-  --input: rgba(238, 241, 243, 0.15);
-  --ring: #ff6a2b;
+  --background: #1b1b19;
+  --foreground: #f1efe9;
+  --card: #222220;
+  --card-foreground: #f1efe9;
+  --popover: #222220;
+  --popover-foreground: #f1efe9;
+  --primary: #f1efe9;
+  --primary-foreground: #1b1b19;
+  --secondary: #2b2b28;
+  --secondary-foreground: #f1efe9;
+  --muted: #2b2b28;
+  --muted-foreground: #a9a79f;
+  --accent: #2b2b28;
+  --accent-foreground: #f1efe9;
+  --destructive: #e8818b;
+  --border: #3d3c38;
+  --input: #55544e;
+  --ring: #ff5a2e;
 
-  --brand: #ff6a2b;
-  --brand-hover: #ff7d45;
-  --brand-soft: rgba(255, 106, 43, 0.1);
-  --brand-foreground: #ffffff;
-  --surface-2: #13171d;
-  --line-hi: rgba(238, 241, 243, 0.15);
-  --text-2: rgba(238, 241, 243, 0.66);
-  --text-3: rgba(238, 241, 243, 0.5);
-  --grad-a: #ffb38a;
-  --grad-b: #ff6a2b;
-  --grad-c: #ff3d6e;
-  --title-top: #ffffff;
-  --title-end: rgba(238, 241, 243, 0.7);
-  --grid-line: rgba(238, 241, 243, 0.035);
-  --glow: rgba(255, 106, 43, 0.22);
-  --aura: rgba(94, 234, 212, 0.06);
+  --brand: #ff5a2e;
+  --brand-ink: #ff7a52;
+  --brand-hover: #ff7146;
+  --brand-soft: rgba(255, 90, 46, 0.14);
+  --brand-foreground: #1a1a18;
+  --surface-2: #2b2b28;
+  --line-hi: #f1efe9;
+  --text-2: #dcd9d0;
+  --text-3: #a9a79f;
+  --ghost: #74736c;
 
-  --chart-1: #ff6a2b;
-  --chart-2: #5eead4;
-  --chart-3: #a78bfa;
-  --chart-4: #fbbf24;
-  --chart-5: #fb7185;
-  --sidebar: #0c0f13;
-  --sidebar-foreground: #eef1f3;
-  --sidebar-primary: #ff6a2b;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #13171d;
-  --sidebar-accent-foreground: #eef1f3;
-  --sidebar-border: rgba(238, 241, 243, 0.08);
-  --sidebar-ring: #ff6a2b;
+  --iso-top: #34332f;
+  --iso-left: #22221f;
+  --iso-right: #2a2a27;
+
+  /* status inks, lightened so they still read as text on the dark sheet */
+  --color-emerald-600: #ff7a52;
+  --color-red-500: #d6515f;
+  --color-red-600: #e0707c;
+  --color-green-500: #4b8f60;
+  --color-green-600: #66ad79;
+  --color-blue-500: #5084ae;
+  --color-blue-600: #6f9fc7;
+  --color-sky-600: #6f9fc7;
+  --color-cyan-600: #62a5ae;
+  --color-teal-600: #5fa698;
+  --color-yellow-500: #a67d1a;
+  --color-yellow-600: #c89b35;
+  --color-amber-600: #c89b35;
+  --color-orange-500: #c0693a;
+  --color-orange-600: #d1865a;
+  --color-purple-500: #8a78b4;
+  --color-purple-600: #a390c9;
+  --color-slate-500: #86847c;
+  --color-slate-600: #a9a79f;
+  --color-gray-500: #86847c;
+  --color-gray-600: #a9a79f;
+
+  --chart-1: #ff5a2e;
+  --chart-2: #3f93bd;
+  --chart-3: #c08a12;
+  --chart-4: #9176d6;
+  --chart-5: #3fa070;
+  --sidebar: #222220;
+  --sidebar-foreground: #f1efe9;
+  --sidebar-primary: #ff5a2e;
+  --sidebar-primary-foreground: #1a1a18;
+  --sidebar-accent: #2b2b28;
+  --sidebar-accent-foreground: #f1efe9;
+  --sidebar-border: #3d3c38;
+  --sidebar-ring: #ff5a2e;
 
   color-scheme: dark;
 }
@@ -191,228 +330,262 @@
   }
   html {
     scrollbar-width: thin;
-    scrollbar-color: var(--line-hi) transparent;
+    scrollbar-color: var(--ghost) transparent;
   }
   body {
     @apply bg-background text-foreground font-sans;
-    font-feature-settings: "cv11", "ss01";
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-family: var(--font-inter-tight), Arial, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  h1 {
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  th {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    letter-spacing: 0.04em;
   }
   ::selection {
-    background: var(--brand-soft);
-    color: var(--foreground);
+    background: var(--brand);
+    color: var(--brand-foreground);
   }
 }
 
-/* ---------- Page canvas ---------- */
-
-/* Faint 64px grid that fades out towards the bottom of the viewport */
-.of-canvas-grid {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+/*
+ * Square dots. Avatars, status dots and pills across the app use `rounded-full`,
+ * which Tailwind doesn't expose as a token. Spinners keep their circle.
+ */
+.rounded-full:not(.animate-spin) {
+  border-radius: 0;
 }
 
-/* Soft teal aura at the top of the page */
-.of-canvas-aura {
-  background: radial-gradient(50% 45% at 50% 0%, var(--aura), transparent 70%);
+/* The signal orange is too light for small text on paper, so text gets the ink. */
+.text-brand {
+  color: var(--brand-ink);
 }
 
-/* Warm horizon glow, used under the hero and behind CTAs */
-.of-glow {
-  background: radial-gradient(50% 60% at 50% 100%, var(--glow), transparent 70%);
+@layer components {
+  /* ---------- Type ---------- */
+
+  /* Display headline: heavy, tight, upper case */
+  .of-display {
+    font-family: var(--font-inter-tight), Arial, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  /* Mono drawing label ("SHEET 01 / YARD") */
+  .of-label,
+  .of-eyebrow {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  /* ---------- Drawing sheet ---------- */
+
+  /* The page: inset from the window edge with a hairline down both sides */
+  .of-page {
+    position: relative;
+    margin-inline: 6px;
+    border-inline: 1px solid var(--border);
+  }
+  @media (min-width: 768px) {
+    .of-page { margin-inline: 8px; }
+  }
+
+  /* Ruler ticks along an edge */
+  .of-ticks-x {
+    height: 8px;
+    background-image: repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 7px);
+  }
+  .of-ticks-y {
+    width: 8px;
+    background-image: repeating-linear-gradient(180deg, var(--border) 0 1px, transparent 1px 7px);
+  }
+
+  /* Small corner tick at the bottom right of a cell */
+  .of-corner {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 6px;
+    height: 6px;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+  }
+
+  /* Bullet: small signal square */
+  .of-square {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    background: var(--brand);
+  }
+
+  /* ---------- Components ---------- */
+
+  /* Outlined tag */
+  .of-pill {
+    border: 1px solid var(--border);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Panel: hairline frame, faint fill, used for cards and lists */
+  .of-panel {
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  /*
+   * Buttons: mono label in a square frame. On hover the signal colour wipes up
+   * from the bottom edge.
+   */
+  .of-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    height: 2.75rem;
+    padding: 0 1rem;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: 1px solid var(--foreground);
+    background-image: linear-gradient(var(--brand), var(--brand));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 0%;
+    transition: background-size 0.4s var(--ease-sheet), color 0.25s ease, border-color 0.25s ease;
+  }
+  .of-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .of-btn svg { transition: transform 0.4s var(--ease-sheet); }
+  .of-btn:active { translate: 0 1px; }
+  .of-btn-primary { background-color: var(--primary); color: var(--primary-foreground); }
+  .of-btn-ghost { background-color: transparent; color: var(--foreground); }
+  @media (hover: hover) {
+    .of-btn:hover {
+      background-size: 100% 100%;
+      border-color: var(--brand);
+      color: var(--brand-foreground);
+    }
+    .of-btn:hover svg { transform: translateX(3px); }
+  }
+
+  /* Link with an underline that grows from the left */
+  .of-link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.5s var(--ease-sheet);
+  }
+  .of-link:hover,
+  .of-link:focus-visible { background-size: 100% 1px; }
 }
 
-/* ---------- Type ---------- */
+/* ---------- Scroll-linked motion ---------- */
 
-/* Big display headline: white-to-grey vertical fade */
-.of-title {
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
-  background: linear-gradient(180deg, var(--title-top) 0%, var(--title-top) 62%, var(--title-end) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/*
+ * CSS scroll timelines, so nothing runs in JavaScript. Browsers without them, and
+ * visitors who ask for less motion, simply get the finished state.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes of-rise {
+      from { opacity: 0; transform: translateY(28px); }
+    }
+    .of-reveal {
+      animation: of-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 28%;
+    }
 
-/* Serif italic accent words with the orange-to-rose gradient */
-.of-accent {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  background: linear-gradient(90deg, var(--grad-a), var(--grad-b) 45%, var(--grad-c));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-right: 0.06em;
-}
+    /* Statement text inks in word by word; each word sets its own --at (0–1) */
+    @keyframes of-ink {
+      from { color: var(--ghost); }
+    }
+    .of-scrub { view-timeline: --of-scrub block; }
+    .of-scrub > span {
+      animation: of-ink linear both;
+      animation-timeline: --of-scrub;
+      animation-range: cover calc(18% + var(--at) * 34%) cover calc(24% + var(--at) * 34%);
+    }
 
-/* Small uppercase mono label above section titles */
-.of-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
+    /* Strip of words that slides with the page, not on its own */
+    @keyframes of-slide {
+      from { transform: translateX(0); }
+      to { transform: translateX(-33.333%); }
+    }
+    .of-strip {
+      animation: of-slide linear both;
+      animation-timeline: view();
+    }
 
-/* ---------- Components ---------- */
-
-/* Hairline pill (announcement bar, nav group) */
-.of-pill {
-  border: 1px solid var(--line-hi);
-  background: color-mix(in oklab, var(--foreground) 3%, transparent);
-  border-radius: 999px;
-}
-
-/* Solid orange mono tag inside a pill */
-.of-tag {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  border-radius: 999px;
-  background: var(--brand);
-  color: var(--background);
-  padding: 2px 8px;
+    /* Layers of a drawing that settle onto each other; each sets how far it --lifts */
+    @keyframes of-settle {
+      from { transform: translateY(calc(var(--lift) * -1)); }
+    }
+    .of-settle {
+      animation: of-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 55%;
+    }
+  }
 }
 
-/* Panel: hairline border, faint fill, used for cards and frames */
-.of-panel {
-  border: 1px solid var(--border);
-  background: color-mix(in oklab, var(--card) 88%, transparent);
-  border-radius: 14px;
-}
-
-/* Primary (light-on-dark) and ghost buttons */
-.of-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  height: 2.5rem;
-  padding: 0 1.1rem;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-  white-space: nowrap;
-}
-.of-btn:active { transform: translateY(1px); }
-.of-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.of-btn-primary {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  border: 1px solid var(--primary);
-}
-.of-btn-primary:hover { background: color-mix(in oklab, var(--primary) 88%, var(--background)); }
-.of-btn-ghost {
-  border: 1px solid var(--line-hi);
-  color: var(--foreground);
-  background: color-mix(in oklab, var(--foreground) 3%, transparent);
-}
-.of-btn-ghost:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); }
-.of-btn-brand {
-  background: var(--brand);
-  color: var(--brand-foreground);
-  border: 1px solid var(--brand);
-}
-.of-btn-brand:hover { background: var(--brand-hover); }
-
-/* Fade-up entrance for landing sections */
+/* One-off entrance for overlays and freshly loaded panels */
 @keyframes of-fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translateY(10px); }
 }
-.of-fade-up { animation: of-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.of-fade-up,
+.animate-fade-in,
+.animate-slide-up,
+.animate-message-slide { animation: of-fade-up 0.5s var(--ease-sheet) both; }
+
+/* Headline lines rising out of their baseline on load */
+@keyframes of-rise-line {
+  from { transform: translateY(105%); }
+}
+.of-rise-line { animation: of-rise-line 0.9s cubic-bezier(0.21, 1, 0.32, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
+  .of-rise-line,
   .of-fade-up,
-  .animate-float,
-  .animate-float-delayed { animation: none !important; }
+  .animate-fade-in,
+  .animate-slide-up,
+  .animate-message-slide { animation: none; }
 }
 
-/* Assistant page animations */
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ---------- Charts (recharts sets its own greys inline) ---------- */
+.recharts-cartesian-grid line,
+.recharts-polar-grid :is(line, path) { stroke: var(--border); }
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line { stroke: var(--input); }
+.recharts-cartesian-axis-tick-value,
+.recharts-polar-angle-axis-tick-value { fill: var(--muted-foreground); font-size: 12px; }
+.recharts-legend-item-text { color: var(--foreground) !important; font-size: 12px; }
+.recharts-default-tooltip {
+  background: var(--popover) !important;
+  border: 1px solid var(--foreground) !important;
+  color: var(--popover-foreground);
 }
-
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes message-slide {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-fade-in {
-  animation: fade-in 0.6s ease-out forwards;
-}
-
-.animate-slide-up {
-  animation: slide-up 0.8s ease-out forwards;
-}
-
-.animate-message-slide {
-  animation: message-slide 0.4s ease-out forwards;
-}
-
-/* Floating capsule animations */
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-15px);
-  }
-}
-
-@keyframes float-delayed {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-15px);
-  }
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-float-delayed {
-  animation: float-delayed 3.5s ease-in-out infinite;
-  animation-delay: 0.5s;
-}
-
 
 /* ---------- Print (invoices, bills) ---------- */
 /* Always print light, whatever theme is on screen. */
@@ -420,15 +593,16 @@
   :root,
   .dark {
     --background: #ffffff;
-    --foreground: #121417;
+    --foreground: #262624;
     --card: #ffffff;
-    --card-foreground: #121417;
-    --muted: #f3f4f1;
-    --muted-foreground: rgba(18, 20, 23, 0.62);
-    --accent: #f3f4f1;
-    --border: rgba(18, 20, 23, 0.14);
-    --brand: #b83e08;
-    --text-3: rgba(18, 20, 23, 0.5);
+    --card-foreground: #262624;
+    --muted: #f3f2ee;
+    --muted-foreground: #66655f;
+    --accent: #f3f2ee;
+    --border: #cdcac1;
+    --brand: #bd340c;
+    --brand-ink: #bd340c;
+    --text-3: #66655f;
     color-scheme: light;
   }
   body {

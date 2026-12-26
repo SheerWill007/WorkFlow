@@ -168,7 +168,7 @@ export default function PurchaseOrderActivitiesPage() {
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Purchase Order Activity Logs</h1>
+          <h1 className="of-display text-4xl">Purchase Order Activity Logs</h1>
           <p className="text-muted-foreground">
             Track all manager-vendor interactions in real-time
           </p>

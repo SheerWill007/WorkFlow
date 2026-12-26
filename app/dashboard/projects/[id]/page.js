@@ -285,7 +285,7 @@ export default function ProjectDetailPage() {
         </Button>
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-bold">{project.name}</h1>
+            <h1 className="of-display text-4xl">{project.name}</h1>
             <Badge variant="outline" className={cn("text-white border-0", statusConfig.color)}>
               {statusConfig.label}
             </Badge>

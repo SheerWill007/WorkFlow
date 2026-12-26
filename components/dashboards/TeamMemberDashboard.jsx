@@ -116,7 +116,7 @@ export default function TeamMemberDashboard({ user }) {
       {/* Welcome Section */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Welcome back, {user.name}!</h1>
+          <h1 className="of-display text-4xl">Welcome back, {user.name}!</h1>
           <p className="text-muted-foreground mt-1">
             Here&apos;s what&apos;s happening with your work today.
           </p>

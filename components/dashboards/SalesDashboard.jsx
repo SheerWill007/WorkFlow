@@ -53,7 +53,7 @@ export default function SalesDashboard({ user }) {
                 <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} />
                 <YAxis tickLine={false} axisLine={false} width={56} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} tickFormatter={formatINRCompact} />
                 <Tooltip {...chartTooltipStyle} formatter={(v) => formatINR(v)} />
-                <Bar dataKey="revenue" name="Revenue" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="revenue" name="Revenue" fill="var(--chart-1)" />
               </BarChart>
             </ResponsiveContainer>
           </div>

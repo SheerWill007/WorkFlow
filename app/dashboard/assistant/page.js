@@ -44,7 +44,7 @@ const markdown = {
       <table className="w-full text-sm" {...props} />
     </div>
   ),
-  thead: (props) => <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground" {...props} />,
+  thead: (props) => <thead className="bg-muted/60 text-left font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground" {...props} />,
   th: (props) => <th className="px-3 py-2 font-medium" {...props} />,
   td: (props) => <td className="border-t border-border px-3 py-2 align-top" {...props} />,
   ul: (props) => <ul className="my-2 list-disc space-y-1 pl-5" {...props} />,
@@ -162,7 +162,7 @@ export default function AssistantPage() {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <Sparkles className="mx-auto mb-4 h-10 w-10 text-brand" />
-        <h1 className="font-display text-2xl font-medium">The assistant isn&apos;t switched on yet</h1>
+        <h1 className="of-display text-4xl">The assistant isn&apos;t switched on yet</h1>
         <p className="mt-2 text-muted-foreground">
           {role === "ADMIN"
             ? "Sign in to Anthropic with `ant auth login` (or add ANTHROPIC_API_KEY to .env), then run `npm run assistant:setup` and restart the app."
@@ -225,7 +225,7 @@ export default function AssistantPage() {
           {!loadingConversation && messages.length === 0 && (
             <div className="mx-auto max-w-xl pt-8 text-center">
               <h2 className="font-display text-2xl font-medium tracking-tight">
-                Ask about your <span className="of-accent">projects and money.</span>
+                Ask about your <span className="text-ghost">projects and money.</span>
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">Answers come from OneFlow, limited to what your role can see.</p>
               <div className="mt-6 flex flex-col gap-2">

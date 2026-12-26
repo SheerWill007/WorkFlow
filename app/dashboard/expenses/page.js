@@ -175,7 +175,7 @@ export default function ExpensesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">My Expenses</h1>
+          <h1 className="of-display text-4xl">My Expenses</h1>
           <p className="text-muted-foreground mt-1">
             Submit and track your expense reimbursements
           </p>

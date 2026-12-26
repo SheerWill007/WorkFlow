@@ -69,8 +69,8 @@ export default function FinanceDashboard({ user }) {
                 <YAxis tickLine={false} axisLine={false} width={56} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} tickFormatter={formatINRCompact} />
                 <Tooltip {...chartTooltipStyle} formatter={(v) => formatINR(v)} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="in" name="Received" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="out" name="Paid out" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="in" name="Received" fill="var(--chart-2)" />
+                <Bar dataKey="out" name="Paid out" fill="var(--chart-1)" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -128,7 +128,7 @@ export default function FinanceDashboard({ user }) {
       <Panel title="Profit by project" description="Revenue from confirmed sales orders; cost from purchases, bills, expenses and hours">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="text-left font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
               <tr className="border-b border-border">
                 <th className="py-2 pr-3 font-medium">Project</th>
                 <th className="px-3 py-2 text-right font-medium">Revenue</th>
